@@ -629,12 +629,58 @@ jobs:
         run: |
           set +e
           cd "ym-src/$PKG/submission"
-          timeout 14400 lake env leanchecker -v Challenge ChallengeSpec PublicTheory PublicWilson PublicView WilsonBridge HierarchyBridge TraceBridge ContactSpec ContactBridge Construction Solution ConcreteSU2 > "$GITHUB_WORKSPACE/ym-evidence/replay.log" 2>&1
-          code=$?
+          EV="$GITHUB_WORKSPACE/ym-evidence"
+          # Run 6 (46198338459): the monolithic leanchecker over all 13
+          # roots was SIGKILLed 9m12s in (replay exit 137; the step was
+          # then cancelled at the runner and the evidence never
+          # uploaded). The replay now runs per root: same 13 roots,
+          # same order, serialized, each root's transitive closure
+          # kernel-checked in its own process. Coverage is identical
+          # (the monolith was given the same roots), peak memory is one
+          # root's closure and is freed between roots, and a kill
+          # leaves a progress frontier in the evidence instead of
+          # losing the leg. /usr/bin/time -v records each root's peak
+          # RSS. The leg keeps the monolith's 14400s box as a shared
+          # deadline across roots. replay-exit.txt is 0 only if every
+          # root exits 0; the step itself ends 0 either way so the
+          # verdict step reads the aggregate, exactly as before.
+          ROOTS="Challenge ChallengeSpec PublicTheory PublicWilson PublicView WilsonBridge HierarchyBridge TraceBridge ContactSpec ContactBridge Construction Solution ConcreteSU2"
+          { echo "replay leg start: $(date -Is)"; free -h || true; } > "$EV/replay-progress.txt"
+          : > "$EV/replay.log"
+          : > "$EV/replay-rss.txt"
+          deadline=$(( $(date +%s) + 14400 ))
+          agg=0
+          n=0
+          total=$(echo $ROOTS | wc -w)
+          for m in $ROOTS; do
+            n=$((n+1))
+            remain=$(( deadline - $(date +%s) ))
+            if [ "$remain" -le 0 ]; then
+              echo "root $m: leg time box exhausted before this root" >> "$EV/replay-progress.txt"
+              agg=124
+              break
+            fi
+            echo "=== root $n/$total: $m (box ${remain}s) ===" >> "$EV/replay.log"
+            timeout "$remain" /usr/bin/time -v lake env leanchecker -v "$m" >> "$EV/replay.log" 2>&1
+            code=$?
+            grep "Maximum resident set size" "$EV/replay.log" | tail -1 | sed "s/^/root $m: /" >> "$EV/replay-rss.txt" || true
+            echo "root $n/$total: $m exit $code $(date -Is)" >> "$EV/replay-progress.txt"
+            if [ "$code" -ne 0 ]; then agg=$code; break; fi
+          done
           set -e
-          echo "$code" > "$GITHUB_WORKSPACE/ym-evidence/replay-exit.txt"
-          tail -3 "$GITHUB_WORKSPACE/ym-evidence/replay.log"
-          echo "replay exit: $code"
+          echo "$agg" > "$EV/replay-exit.txt"
+          tail -3 "$EV/replay.log"
+          cat "$EV/replay-progress.txt"
+          cat "$EV/replay-rss.txt"
+          echo "replay exit: $agg"
+
+      - name: Upload replay evidence
+        if: always() && steps.buildleg.outputs.build_ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yang-mills-forge-evidence-replay
+          path: ym-evidence/
+          if-no-files-found: warn
 
       - name: ST-3 linter leg
         if: steps.buildleg.outputs.build_ok == 'true'
