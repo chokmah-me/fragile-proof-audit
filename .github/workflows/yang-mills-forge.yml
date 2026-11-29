@@ -604,6 +604,14 @@ jobs:
           run_target ope "ym-runs/prepare/project"
           set -e
 
+      - name: Upload evidence (mid-job, after comparator legs)
+        if: always() && steps.buildleg.outputs.build_ok == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: yang-mills-forge-evidence
+          path: ym-evidence/
+          if-no-files-found: warn
+
       - name: Axiom closure leg
         if: steps.buildleg.outputs.build_ok == 'true'
         run: |
@@ -678,7 +686,7 @@ jobs:
         if: always() && steps.buildleg.outputs.build_ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: yang-mills-forge-evidence-replay
+          name: yang-mills-forge-evidence
           path: ym-evidence/
           if-no-files-found: warn
 
@@ -708,6 +716,7 @@ jobs:
           echo "probes exit: $code"
 
       - name: Verdict
+        if: always()
         run: |
           python3 - <<'PYEOF'
           import json, os, re, sys
