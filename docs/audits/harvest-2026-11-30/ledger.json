@@ -8,68 +8,31 @@
   "claims": [
     {
       "id": "anthropic-vp-vnp",
-      "title": "VP != VNP over every field (Anthropic/Claude, Lean formalization)",
-      "score": 3,
       "paper": {
         "status": "URL-BLOCKED",
         "url": "https://hexagonmath.org/2611.00954v1",
         "detail": "http 403 (bot-blocked); reachable by humans, not verified by loop"
       },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
-      },
       "code": {
         "status": "PUBLIC",
         "slug": "anthropics/formal-math",
         "branch": "main",
-        "size_kb": 9150,
-        "pushed_at": "2026-11-27",
+        "size_kb": 31702,
+        "pushed_at": "2026-11-30",
         "url": "https://github.com/anthropics/formal-math",
-        "head_sha": "db8472ee0fe3ebea21765160a6e3a04f5eaba4c5",
-        "head_date": "2026-11-27",
-        "lean_files": 2136,
+        "head_sha": "487d55985d80f85f6b749248c513ec43eae38336",
+        "head_date": "2026-11-30",
+        "lean_files": 6464,
         "tree_truncated": false,
         "has_lakefile": true
-      },
-      "signals": [
-        "ai_generated",
-        "formal_subset_of_claim",
-        "pinned_toolchain",
-        "public_ci_green"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found",
-        "paper URL bot-blocked (http 403); human-reachable, not loop-verified"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 2136,
-        "has_lakefile": true,
-        "toolchain": null,
-        "declared_verification": [
-          "Palomar registration (id not parsed) declared",
-          "multi-kernel / comparator replay declared",
-          "zero-sorry declared"
-        ],
-        "probe_query": "VP != VNP over every field (Anthropic/Claude, Lean formalization). Every arithmetic circuit for the m x m permanent (char != 2) and Hamiltonian cycle polynomial needs > m^(c (log m"
       }
     },
     {
       "id": "openai-matmul-omega-94",
-      "title": "Matrix multiplication exponent omega = 9/4 exactly (OpenAI)",
-      "score": 6,
       "paper": {
         "status": "URL-RESOLVED",
         "url": "https://github.com/openai/math",
         "detail": "non-arXiv URL reachable (content not checked)"
-      },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
       },
       "code": {
         "status": "PUBLIC",
@@ -80,47 +43,17 @@
         "url": "https://github.com/openai/math",
         "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
         "head_date": "2026-11-25",
-        "lean_files": 53643,
+        "lean_files": 53549,
         "tree_truncated": true,
         "has_lakefile": false
-      },
-      "signals": [
-        "ai_generated",
-        "released_under_pressure",
-        "formal_subset_of_claim"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 53643,
-        "has_lakefile": false,
-        "toolchain": null,
-        "declared_verification": [],
-        "probe_query": "Matrix multiplication exponent omega = 9/4 exactly (OpenAI). Over every field, omega = 9/4: every formal arithmetic circuit for n x n multiplication needs at least ceil(n^(9/4)/2) "
       }
     },
     {
       "id": "openai-smale-lp",
-      "title": "Deterministic strongly polynomial linear programming, answering Smale's 9th problem (OpenAI)",
-      "score": 6,
       "paper": {
         "status": "URL-RESOLVED",
         "url": "https://github.com/openai/math",
         "detail": "non-arXiv URL reachable (content not checked)"
-      },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
       },
       "code": {
         "status": "PUBLIC",
@@ -134,48 +67,14 @@
         "lean_files": 53549,
         "tree_truncated": true,
         "has_lakefile": false
-      },
-      "signals": [
-        "ai_generated",
-        "released_under_pressure",
-        "formal_subset_of_claim"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "E",
-          "CAS-transcript replay (exact rational object)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 53549,
-        "has_lakefile": false,
-        "toolchain": null,
-        "declared_verification": [],
-        "probe_query": "Deterministic strongly polynomial linear programming, answering Smale's 9th problem (OpenAI). A deterministic strongly polynomial algorithm for linear programming (step count polyn"
       }
     },
     {
       "id": "openai-polynomial-hirsch",
-      "title": "Polynomial Hirsch conjecture is false (OpenAI)",
-      "score": 6,
       "paper": {
         "status": "URL-RESOLVED",
         "url": "https://github.com/openai/math",
         "detail": "non-arXiv URL reachable (content not checked)"
-      },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
       },
       "code": {
         "status": "PUBLIC",
@@ -189,52 +88,14 @@
         "lean_files": 53549,
         "tree_truncated": true,
         "has_lakefile": false
-      },
-      "signals": [
-        "ai_generated",
-        "released_under_pressure",
-        "formal_subset_of_claim"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "E",
-          "CAS-transcript replay (exact rational object)"
-        ],
-        [
-          "F",
-          "counterexample search (conjecture kill)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 53549,
-        "has_lakefile": false,
-        "toolchain": null,
-        "declared_verification": [],
-        "probe_query": "Polynomial Hirsch conjecture is false (OpenAI). Bounded simple rational polytopes with n facets and dimension n^o(1) have graph diameter growing faster than every fixed power of n,"
       }
     },
     {
       "id": "openai-sunflower-erdos-rado",
-      "title": "Erdos-Rado fixed-petal sunflower conjecture (OpenAI)",
-      "score": 4,
       "paper": {
         "status": "URL-RESOLVED",
         "url": "https://github.com/openai/math",
         "detail": "non-arXiv URL reachable (content not checked)"
-      },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
       },
       "code": {
         "status": "PUBLIC",
@@ -248,43 +109,14 @@
         "lean_files": 53549,
         "tree_truncated": true,
         "has_lakefile": false
-      },
-      "signals": [
-        "ai_generated",
-        "released_under_pressure",
-        "formal_subset_of_claim",
-        "third_party_rebuild"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 53549,
-        "has_lakefile": false,
-        "toolchain": null,
-        "declared_verification": [
-          "multi-kernel / comparator replay declared"
-        ],
-        "probe_query": "Erdos-Rado fixed-petal sunflower conjecture (OpenAI). For every r >= 3 there is a base B_r such that any family of > B_r^k distinct sets of size <= k contains an r-sunflower (log B"
       }
     },
     {
       "id": "openai-vp-vnp-hierarchy",
-      "title": "Strict hierarchy VF strictly contained in VBP strictly contained in VP strictly contained in VNP over every field (OpenAI)",
-      "score": 6,
       "paper": {
         "status": "URL-RESOLVED",
         "url": "https://github.com/openai/math",
         "detail": "non-arXiv URL reachable (content not checked)"
-      },
-      "axis2": {
-        "status": "NOT-APPLICABLE"
       },
       "code": {
         "status": "PUBLIC",
@@ -298,37 +130,10 @@
         "lean_files": 53549,
         "tree_truncated": true,
         "has_lakefile": false
-      },
-      "signals": [
-        "ai_generated",
-        "released_under_pressure",
-        "formal_subset_of_claim"
-      ],
-      "adjustments": [
-        "+1: Lean files present, no lean-toolchain pin found"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 53549,
-        "has_lakefile": false,
-        "toolchain": null,
-        "declared_verification": [],
-        "probe_query": "Strict hierarchy VF strictly contained in VBP strictly contained in VP strictly contained in VNP over every field (OpenAI). Strict hierarchy of Valiant's classes over every field v"
       }
     },
     {
       "id": "lpp-differentiability-lean",
-      "title": "Shape function of planar directed last-passage percolation is differentiable (Janjigian-Rassoul-Agha-Seppalainen, Lean)",
-      "score": 0,
       "paper": {
         "status": "VERIFIED",
         "arxiv_id": "2611.33433",
@@ -340,24 +145,6 @@
         ],
         "published": "2026-11-24",
         "url": "https://arxiv.org/abs/2611.33433"
-      },
-      "axis2": {
-        "status": "AGREE",
-        "arxiv_id": "2611.33433",
-        "title": "Differentiability of the shape function in the planar corner growth model",
-        "authors": [
-          "Christopher Janjigian",
-          "Firas Rassoul\u2010Agha",
-          "Timo Sepp\u00e4l\u00e4inen"
-        ],
-        "publication_date": "2026-11-24",
-        "title_ok": true,
-        "author_overlap": [
-          "janjigian",
-          "sepp\u00e4l\u00e4inen"
-        ],
-        "year_ok": true,
-        "openalex_id": "https://openalex.org/W7240052822"
       },
       "code": {
         "status": "PUBLIC",
@@ -372,41 +159,10 @@
         "tree_truncated": false,
         "has_lakefile": true,
         "lean_toolchain": "leanprover/lean4:v4.35.0-rc2"
-      },
-      "signals": [
-        "disclosed_llm_help",
-        "pinned_toolchain",
-        "public_ci_green"
-      ],
-      "adjustments": [
-        "toolchain pinned: leanprover/lean4:v4.35.0-rc2",
-        "+1: arXiv title does not closely match harvest title (check citation)"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 1365,
-        "has_lakefile": true,
-        "toolchain": "leanprover/lean4:v4.35.0-rc2",
-        "declared_verification": [
-          "Palomar registration (id not parsed) declared",
-          "multi-kernel / comparator replay declared"
-        ],
-        "probe_query": "Shape function of planar directed last-passage percolation is differentiable (Janjigian-Rassoul-Agha-Seppalainen, Lean). The shape function of planar directed last-passage percolat"
       }
     },
     {
       "id": "near-critical-diffusivity-lean",
-      "title": "Diffusivity and time constant for slightly supercritical percolation in high dimensions (Gu-Hutchcroft-Li, Lean; Biskup 2011 conjecture)",
-      "score": 1,
       "paper": {
         "status": "VERIFIED",
         "arxiv_id": "2611.30115",
@@ -418,25 +174,6 @@
         ],
         "published": "2026-11-23",
         "url": "https://arxiv.org/abs/2611.30115"
-      },
-      "axis2": {
-        "status": "AGREE",
-        "arxiv_id": "2611.30115",
-        "title": "Diffusivity and metric exponents for slightly supercritical percolation in high dimensions",
-        "authors": [
-          "Chenlin Gu",
-          "Tom Hutchcroft",
-          "Xiaoran Li"
-        ],
-        "publication_date": "2026-11-23",
-        "title_ok": true,
-        "author_overlap": [
-          "gu",
-          "hutchcroft",
-          "li"
-        ],
-        "year_ok": true,
-        "openalex_id": "https://openalex.org/W7239419414"
       },
       "code": {
         "status": "PUBLIC",
@@ -451,36 +188,10 @@
         "tree_truncated": false,
         "has_lakefile": true,
         "lean_toolchain": "leanprover/lean4:v4.35.0"
-      },
-      "signals": [
-        "formal_subset_of_claim",
-        "pinned_toolchain"
-      ],
-      "adjustments": [
-        "toolchain pinned: leanprover/lean4:v4.35.0"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 1330,
-        "has_lakefile": true,
-        "toolchain": "leanprover/lean4:v4.35.0",
-        "declared_verification": [
-          "Palomar registration (id not parsed) declared",
-          "multi-kernel / comparator replay declared",
-          "zero-sorry declared"
-        ],
-        "probe_query": "Diffusivity and time constant for slightly supercritical percolation in high dimensions (Gu-Hutchcroft-Li, Lean; Biskup 2011 conjecture). Diffusivity sigma^2(p) is comparable to (p"
       }
     },
     {
       "id": "sudler-products-monotonicity",
-      "title": "Strict monotonicity of the largest absolute coefficient of (q;q)_m for m >= 25 (Berkovich-Uncu, Lean)",
-      "score": -1,
       "paper": {
         "status": "VERIFIED",
         "arxiv_id": "2611.36662",
@@ -491,11 +202,6 @@
         ],
         "published": "2026-11-26",
         "url": "https://arxiv.org/abs/2611.36662"
-      },
-      "axis2": {
-        "status": "ABSENT",
-        "arxiv_id": "2611.36662",
-        "detail": "no OpenAlex record (index lag possible; not evidence of non-existence)"
       },
       "code": {
         "status": "PUBLIC",
@@ -510,40 +216,10 @@
         "tree_truncated": false,
         "has_lakefile": true,
         "lean_toolchain": "leanprover/lean4:v4.15.0"
-      },
-      "signals": [
-        "pinned_toolchain"
-      ],
-      "adjustments": [
-        "toolchain pinned: leanprover/lean4:v4.15.0",
-        "OpenAlex: no record yet (index lag possible; absence is not evidence)"
-      ],
-      "lanes": [
-        [
-          "G",
-          "logical-gap exposure (formalized subset vs headline)"
-        ],
-        [
-          "E",
-          "CAS-transcript replay (certificate)"
-        ]
-      ],
-      "formalization_coverage": {
-        "lean_files": 15,
-        "has_lakefile": true,
-        "toolchain": "leanprover/lean4:v4.15.0",
-        "declared_verification": [
-          "Palomar registration (id not parsed) declared",
-          "multi-kernel / comparator replay declared",
-          "zero-sorry declared"
-        ],
-        "probe_query": "Strict monotonicity of the largest absolute coefficient of (q;q)_m for m >= 25 (Berkovich-Uncu, Lean). M_{m+1} > M_m for every m >= 25, where M_m is the largest absolute coefficien"
       }
     },
     {
       "id": "equiangular-lines-18-20",
-      "title": "Maximum numbers of real equiangular lines N(18)=57, N(19)=72, N(20)=90 (Djaljapayan-Liao-Yu, GPT-6 collaboration)",
-      "score": 2,
       "paper": {
         "status": "VERIFIED",
         "arxiv_id": "2611.34855",
@@ -555,25 +231,6 @@
         ],
         "published": "2026-11-25",
         "url": "https://arxiv.org/abs/2611.34855"
-      },
-      "axis2": {
-        "status": "AGREE",
-        "arxiv_id": "2611.34855",
-        "title": "Real equiangular lines in dimensions 18-20 and sharp fixed-angle bounds",
-        "authors": [
-          "Valjakas Djaljapayan",
-          "Zhenqi Liao",
-          "Wei-Hsuan Yu"
-        ],
-        "publication_date": "2026-11-25",
-        "title_ok": true,
-        "author_overlap": [
-          "djaljapayan",
-          "liao",
-          "yu"
-        ],
-        "year_ok": true,
-        "openalex_id": "https://openalex.org/W7240068008"
       },
       "code": {
         "status": "PUBLIC",
@@ -587,24 +244,8 @@
         "lean_files": 0,
         "tree_truncated": false,
         "has_lakefile": false
-      },
-      "signals": [
-        "disclosed_llm_help"
-      ],
-      "adjustments": [
-        "+1: arXiv title does not closely match harvest title (check citation)"
-      ],
-      "lanes": [
-        [
-          "E",
-          "CAS-transcript replay (interval certificate)"
-        ],
-        [
-          "A",
-          "scalar gate (quantitative bound)"
-        ]
-      ],
-      "formalization_coverage": null
+      }
     }
-  ]
+  ],
+  "last_health_check": "2026-12-01"
 }
