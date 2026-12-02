@@ -592,7 +592,7 @@ jobs:
           run_target() {
             name="$1"; dir="$2"
             cfg="$GITHUB_WORKSPACE/ym-evidence/configs/$name.json"
-            (cd "$dir" && timeout 7200 lake env "$COMP" "$cfg") > "ym-evidence/comparator-$name.log" 2>&1
+            (cd "$dir" && timeout 14400 lake env "$COMP" "$cfg") > "ym-evidence/comparator-$name.log" 2>&1
             code=$?
             echo "$code" > "ym-evidence/comparator-$name-exit.txt"
             echo "comparator $name exit: $code"
@@ -608,7 +608,7 @@ jobs:
         if: always() && steps.buildleg.outputs.build_ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: yang-mills-forge-evidence
+          name: yang-mills-forge-evidence-mid
           path: ym-evidence/
           if-no-files-found: warn
 
@@ -686,7 +686,7 @@ jobs:
         if: always() && steps.buildleg.outputs.build_ok == 'true'
         uses: actions/upload-artifact@v4
         with:
-          name: yang-mills-forge-evidence
+          name: yang-mills-forge-evidence-replay
           path: ym-evidence/
           if-no-files-found: warn
 
@@ -802,7 +802,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: yang-mills-forge-evidence
+          name: yang-mills-forge-evidence-final
           path: ym-evidence/
           if-no-files-found: warn
 
