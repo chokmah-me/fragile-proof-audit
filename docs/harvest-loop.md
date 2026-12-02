@@ -363,6 +363,153 @@ passed one.
   CFSG.Certified.classification_finite_simple_groups, a
   separate registered claim.)
 
+- **ST-6 Mutant rejection (conclusion-side discrimination).**
+  ST-1 to ST-5 probe the hypothesis side: whether anything
+  satisfies the hypotheses, non-degenerately, without junk
+  regions or an unverified antecedent. None of them asks
+  whether the conclusion excludes a result the source
+  forbids. A statement can pass all five and
+  still be too weak, because its conclusion accepts outputs
+  the source claim forbids. ST-6 probes that direction,
+  modelled on SpecBridge's Proved Negative Rejection metric
+  (arXiv:2612.01482v1; the metric exists in that paper
+  precisely because an under-constrained specification
+  accepts corrupted outputs). Scope: a headline
+  theorem whose conclusion is a relation over a distinguished
+  result (a specification predicate, an input-output
+  relation, a property of a constructed object), where the
+  conclusion is either a named predicate or relation defined
+  in the artifact, applied to the result, or a conclusion
+  whose instance at a concrete input can be formed from
+  the pinned theorem's elaborated type by the substitution
+  under Obligation formation below. Mutants are built on the ST-1(a) witness instance,
+  non-degenerate under ST-2: the mutant keeps that instance's
+  inputs and hypotheses and corrupts only its result, so
+  in-domain status and non-degeneracy are inherited from the
+  witness, not re-proved per mutant. Each mutant differs
+  from the witnessed correct result in exactly one conclusion
+  conjunct, where the conclusion is separable into conjuncts,
+  so an accepted mutant names the weak conjunct. Separable
+  is mechanical: after unfolding the named predicate's head,
+  the conclusion's top-level structure is a conjunction
+  whose clauses are the conjuncts; a conclusion that does
+  not unfold to a top-level conjunction is a single
+  conjunct, its mutants target the whole conclusion, and
+  UNLOCALIZED never applies to it. The mutation
+  menu is fixed and pinned at pin time, chosen per theorem
+  from: off-by-one on a numeric result; a dropped element;
+  a duplicated element; a reordering; a sign flip; a Boolean
+  flip; a boundary shift (the value on the excluded side of
+  a strict inequality in the source claim); substitution of
+  an ST-4 junk value for the result. No free-form or
+  model-invented mutants: the menu, the per-theorem picks,
+  and each mutant's source-claim basis are recorded in the
+  pin, so the probe is re-runnable as pinned. Source-claim
+  basis: a mutant runs only if the pin records why the source
+  claim forbids that result for that input, either because a
+  source-faithful reference statement rejects it (the
+  discrimination control below) or because the pin names the
+  source text's reading that forbids it; a mutant differing
+  from the witnessed result but not shown forbidden is not
+  evidence, because a relation may have several correct
+  results and the mutant may be one of them. Obligation
+  formation: a mutant obligation is the conclusion instance
+  at the mutant, formed by naming the artifact's predicate
+  or relation, or from the pinned theorem's elaborated type
+  by a generated substitution: the pin names the result
+  position (the result argument of the predicate or
+  relation), the generator takes the elaborated conclusion,
+  replaces the subterm at that position with the mutant
+  term, and emits the rewritten proposition
+  (generated from the elaborated type, never hand-copied);
+  a hand-written restatement of the conclusion in the probe
+  file is a failed probe, for the same reason the section
+  forbids re-typing hypotheses. The pinned theorem itself is
+  used, by application or projection, for the hypothesis side
+  at the witness instance. Where neither formation is
+  available for a theorem in scope, the row records NOT-RUN
+  with that reason. Outcomes, recorded per mutant:
+  MUTANT-REJECTED (the probe proves the conclusion instance
+  false at the mutant); MUTANT-ACCEPTED (the probe proves
+  the conclusion instance true at the mutant: the statement
+  accepts what the source claim forbids); MUTANT-UNRESOLVED
+  (neither direction closes inside the probe budget: a
+  finding, never a pass; failure to prove rejection is not
+  evidence of acceptance, and failure to prove acceptance is
+  not evidence of rejection); INVALID-MUTANT (a control below
+  failed: the mutant is discarded and replaced by the next
+  unused entry of the pin's ordered mutant list, and the
+  discard is recorded; if the list is exhausted, the slot
+  records INVALID-MUTANT with no replacement); UNLOCALIZED
+  (a tag on a MUTANT-REJECTED record, not an outcome of its
+  own: the mutant also fails a conclusion conjunct other
+  than the one it was built to violate, so its rejection
+  counts, but it does not name a weak conjunct). Three
+  controls run before any mutant counts.
+  Positive control: the witnessed correct result must
+  satisfy the conclusion instance, proved the same way; if
+  it does not, the probe harness is broken, the row records
+  PROBE-INVALID, and no mutant result is recorded for that
+  theorem. Conjunct-isolation control: for each mutant, the
+  probe attempts the remaining conjuncts at the mutant; a
+  mutant failing another conjunct records UNLOCALIZED.
+  Discrimination control: where a source-faithful reference
+  statement exists and is importable in the probe's library
+  (the comparator's statement, or the source claim's own
+  formalization in the artifact), the same mutant is run
+  against it; a mutant the reference also accepts is
+  INVALID-MUTANT, because the fault is in the mutant, not in
+  the audited statement; where the reference exists but is
+  not importable, the control records NOT-RUN and the pin's
+  source-text basis carries the mutant's validity alone.
+  Per theorem the note records k/n mutants rejected with
+  each mutant named, in the M1 section, alongside the ST-1
+  to ST-5 rows; n is the count of valid mutants actually
+  run (discarded INVALID-MUTANT slots are named in the row
+  but are not in n), and if every pinned mutant is discarded
+  the row records NOT-RUN with that reason. A NOT-RUN row on
+  a mandatory ST-6 for a theorem in scope, for any reason
+  this test records one (every mutant invalid, or obligation
+  formation unavailable under the scope paragraph), caps the
+  affected theorem at PARTIAL: a mandatory probe that
+  produced no conclusion-side evidence does not leave a
+  clean PASS standing, which is the PROBE-INVALID rule's
+  reason applied once more. A resolved row
+  with some MUTANT-UNRESOLVED mutants grades on its resolved
+  mutants; the unresolved ones are findings and do not by
+  themselves cap the grade. If every mutant for a theorem is
+  MUTANT-UNRESOLVED, the row records UNRESOLVED-ALL and the
+  theorem cannot grade clean PASS (it caps at PARTIAL): a
+  mandatory probe that resolves nothing has produced no
+  conclusion-side evidence, which is the PROBE-TIMEOUT
+  rule's reason applied to a probe that ran; a probe that
+  itself times out still records PROBE-TIMEOUT under the
+  standing rules. A PROBE-INVALID row on a mandatory ST-6
+  likewise blocks a clean PASS (it caps at PARTIAL): the
+  harness produced no evidence, which is the timeout rule's
+  case again. Grading: a MUTANT-ACCEPTED is a WEAKENED
+  STATEMENT finding under the existing grading anchor: it
+  grades the affected theorem PARTIAL, unless the accepted
+  mutant lies in the claim's central case, in which case the
+  finding is recorded as a statement-level BREAK for that
+  theorem. ST-6 is mandatory where its scope is nonempty;
+  outside that scope it is N-A with the structural reason
+  recorded. Two scope edges are pinned. A pure existence
+  statement, whose witness is the theorem itself, is N-A:
+  ST-1 and ST-2 own its witness side. A conclusion that is
+  an equality to a determined value is N-A only where the
+  value and the function computing it are both absent from
+  the audit's ST-4 inventory rows for that statement; where
+  either is named in those rows, ST-6 is in scope with the junk-substitution
+  mutation alone, because a totalized value can silently
+  accept a junk result exactly as a weak relation can.
+  Probe mechanics, timing, and axiom hygiene are the
+  section's standing rules: probes run in the forge after
+  the library build and the comparator, on warm oleans,
+  join the run's axiom audit, and a probe proved with
+  sorryAx or an added axiom is a failed probe. No ST-6
+  result upgrades a verdict.
+
 Grading summary: ST-1 VACUOUS-PROVED caps the affected
 theorem at PARTIAL. A conditional headline theorem grades
 above PARTIAL only if its antecedent is witnessed
@@ -377,7 +524,16 @@ theorem PARTIAL, unless the excluded region is the claim's
 central case, in which case the finding is recorded as a
 statement-level BREAK for that theorem. A headline theorem
 with a PROBE-TIMEOUT on a mandatory probe cannot grade clean
-PASS. No probe result upgrades a verdict.
+PASS. No probe result upgrades a verdict. An ST-6 MUTANT-ACCEPTED is a WEAKENED STATEMENT
+finding: the statement admits an output the pin shows the source
+forbids, and the anchor applies as it does for an excluded region,
+with the central-case test applied at the witness input (the pin
+fixes, before any mutant runs, whether the witness input lies in
+the claim's central case, quoting the source text that places it
+there). ST-6 adds three records with the same effect as a
+PROBE-TIMEOUT on a mandatory probe: UNRESOLVED-ALL, PROBE-INVALID,
+and an ST-6 NOT-RUN on a theorem in scope each cap the affected
+theorem at PARTIAL.
 
 Addition-gate lines: (1) replaces the per-audit improvised
 vacuity work outside the BB6 scope and generalizes BB6 Vector
@@ -392,6 +548,22 @@ probe with zero findings in its first three applications is a
 retirement candidate there. The only automation is the forge
 probe files the workflow already knows how to run; no new
 standing machinery.
+
+ST-6 addition-gate lines (adopted 2026-12-02): (1) replaces
+nothing; net-new conclusion-side probe, justified because
+ST-1 to ST-5 are all hypothesis-side and the
+under-constrained-conclusion failure class is disjoint from
+each (the same disjointness argument that created ST-4).
+(2) Scope = headline theorems with a distinguished result in
+Lean formalization audits, prospective only, no backfill;
+M1-M4 unchanged, verdict lock untouched. (3) Review at the
+next monthly hygiene run after adoption, or after its first
+three full applications, whichever is later; the 2026-12-02
+toy application counts as a practical check, not a full
+application; an ST-6 with zero findings in its first three
+full applications is a retirement candidate at the review.
+The only automation is the forge probe files the workflow
+already knows how to run; no new standing machinery.
 
 ### Receipt requirement (adopted 2026-10-09)
 
