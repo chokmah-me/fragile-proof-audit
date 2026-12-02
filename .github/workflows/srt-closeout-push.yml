@@ -1,0 +1,79 @@
+name: srt-closeout-push
+
+# One-off job (dispatched 2026-12-02 at Daniyel's word): push the two SRT
+# v2.1 close-out commits to chokmah-me/srt-circular-leverage master from
+# the desktop machine, whose git credentials can write that repo. The VM
+# cannot. Fail-closed: hash check, fast-forward only, exact tip check.
+# This file is removed again once the push is verified.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/srt-closeout-push.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: srt-closeout-push
+  cancel-in-progress: false
+
+jobs:
+  push-closeout:
+    runs-on: [self-hosted, desktop]
+    timeout-minutes: 10
+    env:
+      GIT_TERMINAL_PROMPT: '0'
+      BUNDLE_URL: 'https://muse.ai/files/1334352969763130/1925492225279426/rpxgu6611tlwbvftay9wd2uh/srt-v2-1-closeout.bundle'
+      BUNDLE_SHA256: '54976578f2f4a5c493a6b61ef4240efe6fcc8a993864ad40b6bb36544adcbb46'
+      EXPECTED_TIP: 'e53e900740ea7624c18448084dcc16553f650ac2'
+    steps:
+      - name: Already pushed?
+        shell: bash
+        run: |
+          set -euo pipefail
+          REMOTE="$(git ls-remote https://github.com/chokmah-me/srt-circular-leverage.git master | cut -f1)"
+          echo "remote master: $REMOTE"
+          if [ "$REMOTE" = "$EXPECTED_TIP" ]; then
+            echo 'Close-out already on origin; nothing to do.'
+            echo "ALREADY=1" >> "$GITHUB_ENV"
+          else
+            echo "ALREADY=0" >> "$GITHUB_ENV"
+          fi
+
+      - name: Fetch and verify the bundle
+        if: env.ALREADY == '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          echo "WORK=$WORK" >> "$GITHUB_ENV"
+          curl -fsSL -o "$WORK/closeout.bundle" "$BUNDLE_URL"
+          cd "$WORK"
+          echo "$BUNDLE_SHA256  closeout.bundle" | sha256sum -c -
+
+      - name: Clone, fast-forward, verify tip
+        if: env.ALREADY == '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK"
+          git clone --quiet https://github.com/chokmah-me/srt-circular-leverage.git repo
+          cd repo
+          git fetch --quiet ../closeout.bundle master
+          git merge --ff-only FETCH_HEAD
+          TIP="$(git rev-parse HEAD)"
+          echo "tip after ff: $TIP"
+          test "$TIP" = "$EXPECTED_TIP"
+
+      - name: Push and verify remote
+        if: env.ALREADY == '0'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$WORK/repo"
+          git push origin master
+          REMOTE="$(git ls-remote origin master | cut -f1)"
+          echo "remote master after push: $REMOTE"
+          test "$REMOTE" = "$EXPECTED_TIP"
+          echo 'SRT CLOSE-OUT PUSH OK'
