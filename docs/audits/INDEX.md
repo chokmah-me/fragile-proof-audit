@@ -60,6 +60,7 @@ Receipt hashes for the gate notes (script + output sha256, backfilled 2026-10-09
 | [Sárközy's mod-`p` sum-product conjecture (Track D#3)](sarkozy-sum-product.md) |  |
 | [simplex Gaussian maxima, Lean formalization](simplex-gaussian-maxima.md) | 2026-09-28 |
 | [shuffle squares in smooth binary words (arXiv:2610.02262) — PASS, "exactly 34" reproduced](shuffle-squares-smooth-words.md) | 2026-10-12 |
+| [spectral-graph conjectures, Lean-verified count (Cazenave, arXiv:2611.03879) — PARTIAL, closed 2026-12-02: M1 statement audit complete and clean; kernel receipt 716 of 3,650 Preuves files compiled, all exit 0 (run 3, 42714241902), library built, 9-file axiom sample on the standard three; the 79,505 headline count not kernel-verified end to end, runs 4 and 5 died in the compile step with no evidence](spectral-graph-conjectures.md) | 2026-12-02 |
 | [SSS trace lower bound λ ≥ 1.80220](sss-trace-lower-bound.md) | 2026-09-28 |
 | [Suman ζ(5) (Phase 1(b))](suman-zeta5.md) |  |
 | [Tait's 1884 Hamiltonian conjecture (Tutte 1946)](tait-tutte.md) |  |
