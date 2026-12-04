@@ -124,25 +124,25 @@ jobs:
       - name: Hygiene scan (counts and sorry/admit/axiom words)
         run: |
           code=0
-          {
+          (
             set -euo pipefail
             cd tl-forge/TensorLean
             echo "lean/ .lean files: $(find lean -name '*.lean' | wc -l)"
             echo "specs/ .lean files: $(find specs -name '*.lean' | wc -l)"
             echo "proofs/ .lean files: $(find proofs -name '*.lean' | wc -l)"
             echo "--- sorry/admit/native_decide hits, lean/ ---"
-            grep -rnE '\b(sorry|admit|native_decide)\b' lean --include='*.lean' | tee ../../tl-evidence/scan-lean.txt | wc -l || true
+            grep -rnE '\b(sorry|admit|native_decide)\b' lean --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-lean.txt" | wc -l || true
             echo "--- sorry/admit/native_decide hits, specs/ ---"
-            grep -rnE '\b(sorry|admit|native_decide)\b' specs --include='*.lean' | tee ../../tl-evidence/scan-specs.txt | wc -l || true
+            grep -rnE '\b(sorry|admit|native_decide)\b' specs --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-specs.txt" | wc -l || true
             echo "--- sorry/admit/native_decide hits, proofs/ ---"
-            grep -rnE '\b(sorry|admit|native_decide)\b' proofs --include='*.lean' | tee ../../tl-evidence/scan-proofs.txt | wc -l || true
+            grep -rnE '\b(sorry|admit|native_decide)\b' proofs --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-proofs.txt" | wc -l || true
             echo "--- axiom declarations, lean/ ---"
-            grep -rnE '^\s*axiom\s' lean --include='*.lean' | tee ../../tl-evidence/scan-axioms-lean.txt | wc -l || true
+            grep -rnE '^\s*axiom\s' lean --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-axioms-lean.txt" | wc -l || true
             echo "--- axiom declarations, proofs/ ---"
-            grep -rnE '^\s*axiom\s' proofs --include='*.lean' | tee ../../tl-evidence/scan-axioms-proofs.txt | wc -l || true
-          } > tl-evidence/scan.log 2>&1 || code=$?
-          echo "$code" > tl-evidence/scan.exit
-          cat tl-evidence/scan.log
+            grep -rnE '^\s*axiom\s' proofs --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-axioms-proofs.txt" | wc -l || true
+          ) > "$GITHUB_WORKSPACE/tl-evidence/scan.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/scan.exit"
+          cat "$GITHUB_WORKSPACE/tl-evidence/scan.log"
           exit 0
 
       - name: Upload evidence after fetch and scan
@@ -154,6 +154,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Mathlib cache fetch for the lean core
+        if: ${{ !cancelled() }}
         run: |
           code=0
           timeout 3600 lake exe cache get > "$GITHUB_WORKSPACE/tl-evidence/cache.log" 2>&1 || code=$?
@@ -163,6 +164,7 @@ jobs:
         working-directory: tl-forge/TensorLean/lean
 
       - name: Build the lean core (PTX semantics and soundness)
+        if: ${{ !cancelled() }}
         run: |
           code=0
           timeout 14400 lake build > "$GITHUB_WORKSPACE/tl-evidence/corebuild.log" 2>&1 || code=$?
@@ -180,6 +182,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Build the authors example proof Goal
+        if: ${{ !cancelled() }}
         run: |
           code=0
           timeout 10800 lake -d proofs build "$GOAL_TARGET" > "$GITHUB_WORKSPACE/tl-evidence/goalbuild.log" 2>&1 || code=$?
@@ -189,6 +192,7 @@ jobs:
         working-directory: tl-forge/TensorLean
 
       - name: Axiom sample for the example instance
+        if: ${{ !cancelled() }}
         run: |
           code=0
           python3 - "$SAMPLE_DIR" << 'PYEOF' > "$GITHUB_WORKSPACE/tl-evidence/axiom-gen.log" 2>&1 || code=$?
