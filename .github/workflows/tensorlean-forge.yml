@@ -101,9 +101,12 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
       - name: Fetch and pin TensorLean (fail-closed checks, exit filed)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
         run: |
+          set +e
           code=0
-          {
+          (
             set -euo pipefail
             if ! [[ "$TL_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "TL_COMMIT not 40-hex"; exit 1; fi
             if ! [[ "$PROOF_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "PROOF_COMMIT not 40-hex"; exit 1; fi
@@ -113,20 +116,27 @@ jobs:
             test "$(git -C tl-forge/TensorLean rev-parse HEAD)" = "$TL_COMMIT"
             test "$(git -C tl-forge/TensorLean/proofs rev-parse HEAD)" = "$PROOF_COMMIT"
             test "$(cat tl-forge/TensorLean/lean-toolchain)" = "$EXPECTED_TOOLCHAIN"
-            grep -q "$EXPECTED_MATHLIB_REV" tl-forge/TensorLean/lean/lake-manifest.json
+            python3 -c "import json,sys; m=json.load(open('tl-forge/TensorLean/lean/lake-manifest.json')); revs={p.get('name'): p.get('rev') for p in m.get('packages', [])}; sys.exit(0 if revs.get('mathlib') == sys.argv[1] else 1)" "$EXPECTED_MATHLIB_REV"
             git -C tl-forge/TensorLean rev-parse HEAD > tl-evidence/tl-head.txt
             git -C tl-forge/TensorLean/proofs rev-parse HEAD > tl-evidence/proof-head.txt
-          } > tl-evidence/fetch.log 2>&1 || code=$?
+          ) > tl-evidence/fetch.log 2>&1
+          code=$?
           echo "$code" > tl-evidence/fetch.exit
           cat tl-evidence/fetch.log
           exit 0
 
       - name: Hygiene scan (counts and sorry/admit/axiom words)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 10
         run: |
+          set +e
           code=0
           (
             set -euo pipefail
             cd tl-forge/TensorLean
+            test -d lean
+            test -d specs
+            test -d proofs
             echo "lean/ .lean files: $(find lean -name '*.lean' | wc -l)"
             echo "specs/ .lean files: $(find specs -name '*.lean' | wc -l)"
             echo "proofs/ .lean files: $(find proofs -name '*.lean' | wc -l)"
@@ -140,7 +150,8 @@ jobs:
             grep -rnE '^\s*axiom\s' lean --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-axioms-lean.txt" | wc -l || true
             echo "--- axiom declarations, proofs/ ---"
             grep -rnE '^\s*axiom\s' proofs --include='*.lean' | tee "$GITHUB_WORKSPACE/tl-evidence/scan-axioms-proofs.txt" | wc -l || true
-          ) > "$GITHUB_WORKSPACE/tl-evidence/scan.log" 2>&1 || code=$?
+          ) > "$GITHUB_WORKSPACE/tl-evidence/scan.log" 2>&1
+          code=$?
           echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/scan.exit"
           cat "$GITHUB_WORKSPACE/tl-evidence/scan.log"
           exit 0
@@ -244,7 +255,17 @@ jobs:
               if not os.path.isfile(p):
                   return None
               return open(p).read().strip()
+          scan_exit = read_exit("scan.exit")
+          def read_text(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          tl_head = read_text("tl-head.txt")
+          proof_head = read_text("proof-head.txt")
           fetch = read_exit("fetch.exit")
+          fetch_ok = (fetch == "0" and tl_head == os.environ.get("TL_COMMIT")
+                      and proof_head == os.environ.get("PROOF_COMMIT"))
           cache = read_exit("cache.exit")
           core = read_exit("corebuild.exit")
           goal = read_exit("goalbuild.exit")
@@ -270,11 +291,22 @@ jobs:
                           bad_axioms.append(tok)
                   if "sorryAx" in tail:
                       bad_axioms.append("sorryAx")
-          builds_green = (fetch == "0" and cache == "0" and core == "0"
+          builds_green = (fetch_ok and cache == "0" and core == "0"
                           and goal == "0" and axiom == "0")
-          sample_ran = ("depends on axioms" in axiom_log) or ("does not depend on any axioms" in axiom_log)
-          sample_clean = builds_green and not bad_axioms and sample_ran
-          scan_clean = (scan_lean == 0 and scan_proofs == 0)
+          result_lines = [l for l in axiom_log.splitlines()
+                          if ("depends on axioms" in l) or ("does not depend on any axioms" in l)]
+          gen_log = ""
+          gp = os.path.join(ev, "axiom-gen.log")
+          if os.path.isfile(gp):
+              gen_log = open(gp, encoding="utf-8", errors="replace").read()
+          import re as _re
+          m = _re.search(r"with (\d+) checks", gen_log)
+          expected_checks = int(m.group(1)) if m else None
+          sample_ran = len(result_lines) >= 1
+          sample_complete = (expected_checks is not None and expected_checks >= 1
+                             and len(result_lines) == expected_checks)
+          sample_clean = builds_green and not bad_axioms and sample_complete
+          scan_clean = (scan_exit == "0" and scan_lean == 0 and scan_proofs == 0)
           if builds_green and sample_clean and scan_clean:
               verdict = "PASS"
           elif builds_green:
@@ -286,7 +318,10 @@ jobs:
               "fetch.exit=" + str(fetch) + " cache.exit=" + str(cache)
               + " corebuild.exit=" + str(core) + " goalbuild.exit=" + str(goal)
               + " axiom.exit=" + str(axiom),
-              "scan hits lean=" + str(scan_lean) + " proofs=" + str(scan_proofs),
+              "scan hits lean=" + str(scan_lean) + " proofs=" + str(scan_proofs)
+              + " scan.exit=" + str(scan_exit),
+              "axiom sample: " + str(len(result_lines)) + " result lines, expected "
+              + str(expected_checks) + " checks; fetch heads match pins: " + str(fetch_ok),
               "non-classical axioms in sample: " + (", ".join(sorted(set(bad_axioms))) or "none"),
               "scope: pins, hygiene scan, lean core build, one example Goal build, one axiom sample.",
               "This verdict says nothing about the remaining 173 exported instances, the absent Liger corpus, or the 2,078-instance campaign.",
