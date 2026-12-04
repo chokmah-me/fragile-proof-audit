@@ -6,8 +6,9 @@ use the dell laptop") on the same-day Feed-brief investigation
 in the TensorLean side chat, 2026-12-04). This registration
 is the explicit-tap exception to the 2026-12-03 demotion
 (no new board claims/PINs except on his explicit tap).
-Board status: claim registered, artifacts pinned below,
-correctness UNJUDGED. Verdict lock untouched (17 BREAK /
+Board status: claim registered, artifacts pinned below.
+Forge leg 1 landed 2026-12-04: PARTIAL (see FORGE-LEG-1.md).
+Verdict lock untouched (17 BREAK /
 15 PASS). First forge leg is scoped in the workflow header
 (.github/workflows/tensorlean-forge.yml): pin/fetch, text
 hygiene scan, core Lean build, one exported proof Goal
