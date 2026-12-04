@@ -1,0 +1,300 @@
+name: tensorlean-forge
+
+# TensorLean (arXiv:2612.05654) first forge leg: independent
+# replay of the public artifact at the pins in
+# incoming/tensorlean-2612-05654/PIN.md, on the laptop lane
+# ([self-hosted, laptop], dell-laptop) at the user's word
+# 2026-12-04 ("Great let's do it use the dell laptop").
+#
+# Scope (pre-registered in the PIN): this leg does NOT replay
+# the paper's 2,078-instance campaign. It checks:
+#   (1) fetch: TensorLean main + TensorLean.proof submodule
+#       at the pinned commits; toolchain file and Mathlib
+#       manifest rev match the PIN.
+#   (2) scan: .lean file counts and a text hygiene scan
+#       (sorry / admit / native_decide / axiom words) over
+#       lean/, specs/, proofs/ of the pinned tree.
+#   (3) core build: `lake exe cache get` + `lake build` in
+#       lean/ (the PTX semantics + soundness core).
+#   (4) goal build: the authors' own documented example
+#       target, FA2.flash_bwd_convert_dq_kernel
+#       .sm90_0a3cf1ea0b.Goal, built with `lake -d proofs
+#       build` exactly as the proof repo README instructs.
+#   (5) axiom sample: the instance's DRF/DLF theorem names
+#       are extracted from its own DataRaceFree/Termination
+#       files and #print axioms is run on them.
+#
+# No-voided-run rule (adopted 2026-11-29): every leg writes
+# its exit file as it finishes; evidence uploads ride
+# if: always() after the build legs and again after the
+# verdict; the verdict step runs if: always() and grades
+# whatever evidence exists.
+#
+# Verdict (this leg only):
+#   PASS    = fetch, cache, core build, goal build and
+#             axiom sample all exit 0, the axiom sample is
+#             complete, every printed axiom is one of the
+#             classical three (propext, Classical.choice,
+#             Quot.sound), and the hygiene scan found zero
+#             sorry/admit/native_decide hits in lean/ and
+#             proofs/.
+#   PARTIAL = all builds green but the axiom sample is
+#             incomplete or unclean, or the hygiene scan
+#             recorded hits that need hand adjudication
+#             (a hit can be a comment or a string).
+#   FAIL    = anything else, including a missing exit file
+#             (a time-boxed leg records 124).
+#
+# Manual dispatch only. Time boxes: fetch 1800 + cache
+# 3600 + core 14400 + goal 10800 + axiom 1800 = 32400 s
+# (9 h), under the 600-minute job cap.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tensorlean-forge
+  cancel-in-progress: false
+
+env:
+  TL_COMMIT: "84150a0d0a1e95e6b8c41c82310a048af23abf0a"
+  PROOF_COMMIT: "d7e58644b5a0bd8d7fed7ea4d17a67541f092d65"
+  EXPECTED_TOOLCHAIN: "leanprover/lean4:v4.34.1"
+  EXPECTED_MATHLIB_REV: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+  GOAL_TARGET: "FA2.flash_bwd_convert_dq_kernel.sm90_0a3cf1ea0b.Goal"
+  SAMPLE_DIR: "FA2/flash_bwd_convert_dq_kernel/sm90_0a3cf1ea0b"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-dispatch checks on this workflow
+        run: python3 scripts/harness/pre_dispatch_checks.py --workflows .github/workflows/tensorlean-forge.yml
+
+  forge:
+    needs: gate
+    runs-on: [self-hosted, laptop]
+    timeout-minutes: 600
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Runner probe
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p tl-evidence tl-forge
+          df -h . || true
+          echo "cpus: $(nproc || echo unknown)"
+          free -h || true
+          uname -a || true
+          exit 0
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch and pin TensorLean (fail-closed checks, exit filed)
+        run: |
+          code=0
+          {
+            set -euo pipefail
+            if ! [[ "$TL_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "TL_COMMIT not 40-hex"; exit 1; fi
+            if ! [[ "$PROOF_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "PROOF_COMMIT not 40-hex"; exit 1; fi
+            git clone https://github.com/TensorLean/TensorLean.git tl-forge/TensorLean
+            git -C tl-forge/TensorLean checkout "$TL_COMMIT"
+            git -C tl-forge/TensorLean submodule update --init proofs
+            test "$(git -C tl-forge/TensorLean rev-parse HEAD)" = "$TL_COMMIT"
+            test "$(git -C tl-forge/TensorLean/proofs rev-parse HEAD)" = "$PROOF_COMMIT"
+            test "$(cat tl-forge/TensorLean/lean-toolchain)" = "$EXPECTED_TOOLCHAIN"
+            grep -q "$EXPECTED_MATHLIB_REV" tl-forge/TensorLean/lean/lake-manifest.json
+            git -C tl-forge/TensorLean rev-parse HEAD > tl-evidence/tl-head.txt
+            git -C tl-forge/TensorLean/proofs rev-parse HEAD > tl-evidence/proof-head.txt
+          } > tl-evidence/fetch.log 2>&1 || code=$?
+          echo "$code" > tl-evidence/fetch.exit
+          cat tl-evidence/fetch.log
+          exit 0
+
+      - name: Hygiene scan (counts and sorry/admit/axiom words)
+        run: |
+          code=0
+          {
+            set -euo pipefail
+            cd tl-forge/TensorLean
+            echo "lean/ .lean files: $(find lean -name '*.lean' | wc -l)"
+            echo "specs/ .lean files: $(find specs -name '*.lean' | wc -l)"
+            echo "proofs/ .lean files: $(find proofs -name '*.lean' | wc -l)"
+            echo "--- sorry/admit/native_decide hits, lean/ ---"
+            grep -rnE '\b(sorry|admit|native_decide)\b' lean --include='*.lean' | tee ../../tl-evidence/scan-lean.txt | wc -l || true
+            echo "--- sorry/admit/native_decide hits, specs/ ---"
+            grep -rnE '\b(sorry|admit|native_decide)\b' specs --include='*.lean' | tee ../../tl-evidence/scan-specs.txt | wc -l || true
+            echo "--- sorry/admit/native_decide hits, proofs/ ---"
+            grep -rnE '\b(sorry|admit|native_decide)\b' proofs --include='*.lean' | tee ../../tl-evidence/scan-proofs.txt | wc -l || true
+            echo "--- axiom declarations, lean/ ---"
+            grep -rnE '^\s*axiom\s' lean --include='*.lean' | tee ../../tl-evidence/scan-axioms-lean.txt | wc -l || true
+            echo "--- axiom declarations, proofs/ ---"
+            grep -rnE '^\s*axiom\s' proofs --include='*.lean' | tee ../../tl-evidence/scan-axioms-proofs.txt | wc -l || true
+          } > tl-evidence/scan.log 2>&1 || code=$?
+          echo "$code" > tl-evidence/scan.exit
+          cat tl-evidence/scan.log
+          exit 0
+
+      - name: Upload evidence after fetch and scan
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-evidence-early
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Mathlib cache fetch for the lean core
+        run: |
+          code=0
+          timeout 3600 lake exe cache get > "$GITHUB_WORKSPACE/tl-evidence/cache.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/cache.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/cache.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Build the lean core (PTX semantics and soundness)
+        run: |
+          code=0
+          timeout 14400 lake build > "$GITHUB_WORKSPACE/tl-evidence/corebuild.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/corebuild.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/corebuild.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after core build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-evidence-core
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Build the authors example proof Goal
+        run: |
+          code=0
+          timeout 10800 lake -d proofs build "$GOAL_TARGET" > "$GITHUB_WORKSPACE/tl-evidence/goalbuild.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/goalbuild.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/goalbuild.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean
+
+      - name: Axiom sample for the example instance
+        run: |
+          code=0
+          python3 - "$SAMPLE_DIR" << 'PYEOF' > "$GITHUB_WORKSPACE/tl-evidence/axiom-gen.log" 2>&1 || code=$?
+          import re, sys
+          base = "proofs/" + sys.argv[1] + "/"
+          names = []
+          for fname in ("DataRaceFree.lean", "Termination.lean"):
+              text = open(base + fname, encoding="utf-8").read()
+              m = re.search(r"abbrev\s+main\s*:=\s*@([^\s]+)", text)
+              if m:
+                  names.append(m.group(1))
+          print("extracted names:", names)
+          lines = ["import " + sys.argv[1].replace("/", ".") + ".DataRaceFree",
+                   "import " + sys.argv[1].replace("/", ".") + ".Termination", ""]
+          for n in names:
+              lines.append("#print axioms " + n)
+          open("proofs/FA2/AxiomSample.lean", "w", encoding="utf-8").write("\n".join(lines) + "\n")
+          print("wrote proofs/FA2/AxiomSample.lean with", len(names), "checks")
+          PYEOF
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/axiomgen.exit"
+          if [ "$code" = "0" ]; then
+            code=0
+            timeout 1800 lake -d proofs build FA2.AxiomSample > "$GITHUB_WORKSPACE/tl-evidence/axiom.log" 2>&1 || code=$?
+            echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/axiom.exit"
+          else
+            echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/axiom.exit"
+          fi
+          cat "$GITHUB_WORKSPACE/tl-evidence/axiom-gen.log" || true
+          cat "$GITHUB_WORKSPACE/tl-evidence/axiom.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean
+
+      - name: Upload evidence after goal and axiom legs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-evidence-goal
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          python3 - << 'PYEOF'
+          import os
+          ev = "tl-evidence"
+          def read_exit(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          fetch = read_exit("fetch.exit")
+          cache = read_exit("cache.exit")
+          core = read_exit("corebuild.exit")
+          goal = read_exit("goalbuild.exit")
+          axiom = read_exit("axiom.exit")
+          def count_lines(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return sum(1 for _ in open(p, encoding="utf-8", errors="replace"))
+          scan_lean = count_lines("scan-lean.txt")
+          scan_proofs = count_lines("scan-proofs.txt")
+          axiom_log = ""
+          ap = os.path.join(ev, "axiom.log")
+          if os.path.isfile(ap):
+              axiom_log = open(ap, encoding="utf-8", errors="replace").read()
+          allowed = ("propext", "Classical.choice", "Quot.sound")
+          bad_axioms = []
+          for line in axiom_log.splitlines():
+              if "depends on axioms" in line:
+                  tail = line.split(":", 1)[-1]
+                  for tok in tail.replace("[", " ").replace("]", " ").replace(",", " ").split():
+                      if tok not in allowed and tok != "sorryAx":
+                          bad_axioms.append(tok)
+                  if "sorryAx" in tail:
+                      bad_axioms.append("sorryAx")
+          builds_green = (fetch == "0" and cache == "0" and core == "0"
+                          and goal == "0" and axiom == "0")
+          sample_ran = ("depends on axioms" in axiom_log) or ("does not depend on any axioms" in axiom_log)
+          sample_clean = builds_green and not bad_axioms and sample_ran
+          scan_clean = (scan_lean == 0 and scan_proofs == 0)
+          if builds_green and sample_clean and scan_clean:
+              verdict = "PASS"
+          elif builds_green:
+              verdict = "PARTIAL"
+          else:
+              verdict = "FAIL"
+          lines = [
+              "TENSORLEAN FORGE VERDICT (first leg only): " + verdict,
+              "fetch.exit=" + str(fetch) + " cache.exit=" + str(cache)
+              + " corebuild.exit=" + str(core) + " goalbuild.exit=" + str(goal)
+              + " axiom.exit=" + str(axiom),
+              "scan hits lean=" + str(scan_lean) + " proofs=" + str(scan_proofs),
+              "non-classical axioms in sample: " + (", ".join(sorted(set(bad_axioms))) or "none"),
+              "scope: pins, hygiene scan, lean core build, one example Goal build, one axiom sample.",
+              "This verdict says nothing about the remaining 173 exported instances, the absent Liger corpus, or the 2,078-instance campaign.",
+          ]
+          open(os.path.join(ev, "verdict.txt"), "w").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PYEOF
+
+      - name: Upload final evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-evidence-final
+          path: tl-evidence/
+          if-no-files-found: warn
