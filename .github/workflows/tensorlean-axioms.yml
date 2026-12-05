@@ -1,0 +1,285 @@
+name: tensorlean-axioms
+
+# TensorLean (arXiv:2612.05654) forge leg 2: the #print axioms
+# leg that forge leg 1 (FORGE-LEG-1.md, PARTIAL) left open.
+# Leg 1 found 4 real `sorry`s in
+# lean/PtxSem/Symbolic/MetaTheory/StepSound.lean
+# (reads_sreg branch; reads_globalLoadValue, step_ldv_global,
+# step_ldv_generic) with in-file dependents. The open question:
+# do the headline soundness theorems transitively depend on
+# sorryAx, or do they route around the sorrys via the initCell
+# variants, as GridSoundVal's docstring claims?
+#
+# This leg prints axioms for 9 named theorems at the PIN pins:
+#   CONTROLS (must show sorryAx, else the test is invalid):
+#     PtxSem.Symbolic.SymRegs.reads_globalLoadValue
+#     PtxSem.Symbolic.SymRegs.step_ldv_global
+#     PtxSem.Symbolic.SymRegs.reads_sreg
+#   HEADLINE (the soundness chain):
+#     PtxSem.Symbolic.SymRegs.step_sound
+#     PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound
+#     PtxSem.Symbolic.execSeq_sound_val
+#     PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant
+#   ROUTE (the claimed clean initCell route):
+#     PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val
+#     PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val
+#
+# Verdict (this leg only):
+#   CONTAMINATED = controls valid and at least one HEADLINE
+#                  theorem depends on sorryAx.
+#   CLEAN        = controls valid, every HEADLINE theorem
+#                  resolved, and every HEADLINE axiom list is a
+#                  subset of the classical three (propext,
+#                  Classical.choice, Quot.sound).
+#   TAINTED      = controls valid, no sorryAx in HEADLINE, but
+#                  a HEADLINE theorem carries another axiom
+#                  (e.g. Lean.ofReduceBool) or a ROUTE theorem
+#                  carries sorryAx.
+#   INCONCLUSIVE = anything else, including a control that
+#                  fails to show sorryAx or an unresolved name.
+#
+# No-voided-run rule (2026-11-29): every leg writes its exit
+# file as it finishes; evidence uploads ride if: always();
+# the verdict step runs if: always().
+#
+# Manual dispatch only, laptop lane, at the user's word
+# 2026-12-05 ("proceed" on the leg-1 close).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tensorlean-axioms
+  cancel-in-progress: false
+
+env:
+  TL_COMMIT: "84150a0d0a1e95e6b8c41c82310a048af23abf0a"
+  PROOF_COMMIT: "d7e58644b5a0bd8d7fed7ea4d17a67541f092d65"
+  EXPECTED_TOOLCHAIN: "leanprover/lean4:v4.34.1"
+  EXPECTED_MATHLIB_REV: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-dispatch checks on this workflow
+        run: python3 scripts/harness/pre_dispatch_checks.py --workflows .github/workflows/tensorlean-axioms.yml
+
+  forge:
+    needs: gate
+    runs-on: [self-hosted, laptop]
+    timeout-minutes: 600
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Runner probe
+        continue-on-error: true
+        run: |
+          set +e
+          rm -rf tl-evidence tl-forge
+          mkdir -p tl-evidence tl-forge
+          df -h . || true
+          echo "cpus: $(nproc || echo unknown)"
+          free -h || true
+          uname -a || true
+          exit 0
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch and pin TensorLean (fail-closed checks, exit filed)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set +e
+          code=0
+          (
+            set -euo pipefail
+            if ! [[ "$TL_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "TL_COMMIT not 40-hex"; exit 1; fi
+            if ! [[ "$PROOF_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "PROOF_COMMIT not 40-hex"; exit 1; fi
+            git clone https://github.com/TensorLean/TensorLean.git tl-forge/TensorLean
+            git -C tl-forge/TensorLean checkout "$TL_COMMIT"
+            git -C tl-forge/TensorLean submodule update --init proofs
+            test "$(git -C tl-forge/TensorLean rev-parse HEAD)" = "$TL_COMMIT"
+            test "$(git -C tl-forge/TensorLean/proofs rev-parse HEAD)" = "$PROOF_COMMIT"
+            test "$(cat tl-forge/TensorLean/lean-toolchain)" = "$EXPECTED_TOOLCHAIN"
+            python3 -c "import json,sys; m=json.load(open('tl-forge/TensorLean/lean/lake-manifest.json')); revs={p.get('name'): p.get('rev') for p in m.get('packages', [])}; sys.exit(0 if revs.get('mathlib') == sys.argv[1] else 1)" "$EXPECTED_MATHLIB_REV"
+            git -C tl-forge/TensorLean rev-parse HEAD > tl-evidence/tl-head.txt
+            git -C tl-forge/TensorLean/proofs rev-parse HEAD > tl-evidence/proof-head.txt
+          ) > tl-evidence/fetch.log 2>&1
+          code=$?
+          echo "$code" > tl-evidence/fetch.exit
+          cat tl-evidence/fetch.log
+          exit 0
+
+      - name: Upload evidence after fetch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-axioms-evidence-early
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Mathlib cache fetch for the lean core
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          timeout 3600 lake exe cache get > "$GITHUB_WORKSPACE/tl-evidence/cache.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/cache.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/cache.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Build the modules carrying the named theorems
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          timeout 14400 lake build PtxSem.Symbolic.MetaTheory.GridSoundVal PtxSem.Symbolic.MetaTheory.LoopSound Reconstruct.StepVal > "$GITHUB_WORKSPACE/tl-evidence/modbuild.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/modbuild.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/modbuild.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after module build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-axioms-evidence-build
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Print axioms for the named theorems
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          cat > AxiomPrint.lean << 'LEANEOF'
+          import PtxSem.Symbolic.MetaTheory.StepSound
+          import PtxSem.Symbolic.MetaTheory.GridSoundVal
+          import PtxSem.Symbolic.MetaTheory.LoopSound
+          import Reconstruct.StepVal
+
+          #print axioms PtxSem.Symbolic.SymRegs.reads_globalLoadValue
+          #print axioms PtxSem.Symbolic.SymRegs.step_ldv_global
+          #print axioms PtxSem.Symbolic.SymRegs.reads_sreg
+          #print axioms PtxSem.Symbolic.SymRegs.step_sound
+          #print axioms PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound
+          #print axioms PtxSem.Symbolic.execSeq_sound_val
+          #print axioms PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant
+          #print axioms PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val
+          #print axioms PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val
+          LEANEOF
+          timeout 3600 lake env lean AxiomPrint.lean > "$GITHUB_WORKSPACE/tl-evidence/axiomprint.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/axiomprint.exit"
+          cat "$GITHUB_WORKSPACE/tl-evidence/axiomprint.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after axiom print
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-axioms-evidence-print
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+          ev = "tl-evidence"
+          def read_exit(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          def read_text(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          fetch = read_exit("fetch.exit")
+          cache = read_exit("cache.exit")
+          modbuild = read_exit("modbuild.exit")
+          printexit = read_exit("axiomprint.exit")
+          tl_head = read_text("tl-head.txt")
+          proof_head = read_text("proof-head.txt")
+          fetch_ok = (fetch == "0" and tl_head == os.environ.get("TL_COMMIT")
+                      and proof_head == os.environ.get("PROOF_COMMIT"))
+          log = ""
+          lp = os.path.join(ev, "axiomprint.log")
+          if os.path.isfile(lp):
+              log = open(lp, encoding="utf-8", errors="replace").read()
+          results = {}
+          for m in re.finditer(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", log, re.S):
+              name = m.group(1)
+              axioms = [a.strip() for a in m.group(2).replace("\n", " ").split(",") if a.strip()]
+              results[name] = axioms
+          for m in re.finditer(r"'([^']+)'\s+does not depend on any axioms", log):
+              results[m.group(1)] = []
+          def by_suffix(full):
+              return full, results.get(full)
+          controls = ["PtxSem.Symbolic.SymRegs.reads_globalLoadValue",
+                      "PtxSem.Symbolic.SymRegs.step_ldv_global",
+                      "PtxSem.Symbolic.SymRegs.reads_sreg"]
+          headline = ["PtxSem.Symbolic.SymRegs.step_sound",
+                      "PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound",
+                      "PtxSem.Symbolic.execSeq_sound_val",
+                      "PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant"]
+          route = ["PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val",
+                   "PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val"]
+          short = {n: n.rsplit(".", 1)[-1] for n in controls + headline + route}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          lines = ["TENSORLEAN AXIOMS VERDICT (forge leg 2):"]
+          detail = {}
+          for group, names in (("CONTROL", controls), ("HEADLINE", headline), ("ROUTE", route)):
+              for n in names:
+                  k, v = by_suffix(n)
+                  detail[n] = v
+                  if v is None:
+                      lines.append(group + " " + short[n] + ": NOT RESOLVED")
+                  else:
+                      lines.append(group + " " + short[n] + ": [" + ", ".join(v) + "]")
+          controls_valid = all(detail[n] is not None and "sorryAx" in detail[n] for n in controls)
+          headline_resolved = all(detail[n] is not None for n in headline)
+          route_resolved = all(detail[n] is not None for n in route)
+          headline_sorry = [n for n in headline if detail[n] is not None and "sorryAx" in detail[n]]
+          headline_extra = [n for n in headline
+                            if detail[n] is not None and not set(detail[n]) <= allowed]
+          route_sorry = [n for n in route if detail[n] is not None and "sorryAx" in detail[n]]
+          legs_green = fetch_ok and cache == "0" and modbuild == "0" and printexit == "0"
+          if not (legs_green and controls_valid):
+              verdict = "INCONCLUSIVE"
+          elif headline_sorry:
+              verdict = "CONTAMINATED"
+          elif not (headline_resolved and route_resolved):
+              verdict = "INCONCLUSIVE"
+          elif headline_extra or route_sorry:
+              verdict = "TAINTED"
+          else:
+              verdict = "CLEAN"
+          lines.insert(1, "VERDICT: " + verdict)
+          lines.append("legs: fetch_ok=" + str(fetch_ok) + " cache.exit=" + str(cache)
+                       + " modbuild.exit=" + str(modbuild) + " axiomprint.exit=" + str(printexit))
+          lines.append("controls valid (all show sorryAx): " + str(controls_valid))
+          lines.append("scope: 9 named theorems at the pins; says nothing about other "
+                       "instances, the Liger corpus, or the 2,078-instance campaign.")
+          open(os.path.join(ev, "verdict.txt"), "w").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PYEOF
+
+      - name: Upload final evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-axioms-evidence-final
+          path: tl-evidence/
+          if-no-files-found: warn
