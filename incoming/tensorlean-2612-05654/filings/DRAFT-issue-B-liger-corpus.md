@@ -18,7 +18,8 @@ Per the paper's Table 4, the LinkedIn Liger Kernel accounts
 for 1,762 of 2,078 checked instances, 1,073 of the 1,180
 proved instances (91%), and 15 of the 66 unique bugs. At the
 pinned commits, neither public repository contains any Liger
-material: the proofs submodule's top level is DeepGEMM, FA2,
+verification artifacts: the proofs submodule's top level is
+DeepGEMM, FA2,
 FA3, FA4, Lowered, tools; a text search for "liger" over
 proofs/ and specs/ returns zero files, and the only hits in
 the Lean sources are passing mentions inside framework code
@@ -29,7 +30,9 @@ repository.
 Expected vs actual: a reader following the paper's artifact
 links expects to be able to inspect or rebuild the evidence
 for the largest share of the headline count. Actual: the
-public corpus covers FlashAttention and DeepGEMM only.
+public corpus covers the FlashAttention (FA2, FA3, FA4) and
+DeepGEMM kernel corpora only, plus its own Lowered and tools
+infrastructure.
 
 Question: is the Liger corpus (kernels, specs, generated
 proofs) published somewhere else, or planned for release? If
@@ -50,9 +53,10 @@ original report).
 
 The second look found a smaller discrepancy next to the main
 one. The proofs repository README states 174 verified
-instances exported. The paper's Table 4 counts 107 proved
-instances for FlashAttention and DeepGEMM combined (246 +
-70 instances checked, of which 107 proved). 174 does not map
+instances exported. The paper's Table 4 verified column sums
+to 107 proved instances for FlashAttention and DeepGEMM
+combined (FA-2 20, FA-3 36, FA-4 11; DeepGEMM 15 + 25, its
+other rows 0; 316 instances checked). 174 does not map
 onto 107 under any split visible in the repositories: the
 export may count instances the paper's table groups
 differently, include Lowered instances, or come from a
@@ -60,9 +64,10 @@ different upstream snapshot than the paper's. A sentence of
 provenance in the proofs README (which snapshot, what is
 counted) would reconcile the two numbers.
 
-Everything else in the original report reproduced a second
-time exactly as written: no Liger material in either
-repository at the pinned commits.
+The inventory and searches in the original report were
+re-run on 2026-12-06 against a fresh clone at the same
+commits, with the same result: no Liger verification
+artifacts in either repository.
 
 ## Part 3 — the reproduction (comment)
 
@@ -82,13 +87,13 @@ grep -ril liger lean/ | head
 Expect: `ls proofs/` shows DeepGEMM, FA2, FA3, FA4, Lowered,
 tools (plus lakefile.toml, lean-toolchain, README.md); the
 first grep prints nothing; the second prints only framework
-files (PtxSem/Symbolic/SymTerm.lean, Reconstruct/CertRules.lean,
-Reconstruct/CertTactic.lean, Spec/Lowering/Binding.lean,
-Spec/Lowering/Lower.lean), where the word appears in passing.
+files (lean/PtxSem/Symbolic/SymTerm.lean,
+lean/Reconstruct/CertRules.lean, lean/Reconstruct/CertTactic.lean,
+lean/Spec/Lowering/Binding.lean, lean/Spec/Lowering/Lower.lean),
+where the word appears in passing.
 
 The contrast one-liner: `ls proofs/FA2 proofs/DeepGEMM` shows
-the FlashAttention and DeepGEMM corpora present as the paper
-describes.
+the FlashAttention and DeepGEMM corpora present in full.
 
 Provenance: checked on the auditor's machine and runner,
 2026-12-04 and 2026-12-05, at the commits above; the file
