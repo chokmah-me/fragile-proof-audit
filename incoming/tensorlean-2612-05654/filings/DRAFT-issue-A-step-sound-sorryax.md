@@ -53,6 +53,7 @@ stack does not pass through these sorrys. All of
 'PtxSem.Symbolic.execSeq_sound_val' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant' depends on axioms: [propext, Classical.choice, Quot.sound]
 'PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val' depends on axioms: [propext, Classical.choice, Quot.sound]
+'PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val' depends on axioms: [propext, Classical.choice, Quot.sound]
 ```
 
 are classical-only, and the three sorry'd theorems themselves
@@ -61,12 +62,14 @@ Among the theorems checked, the gap is confined to the
 symbolic `step_sound`, and the certificate theorem the
 certifier uses (below) is classical-only.
 
-Questions: are the four sorrys (three of them marked
-"(owed:)") tracked debt with a planned sorry-free revision
-of StepSound.lean? And is
-`step_sound` intended to be superseded by the value-level
-route, in which case a note in the file header would save the
-next reader the same audit.
+One concrete request, so this cannot close as "noted": either
+(a) add a header note on StepSound.lean (or a doc comment on
+`step_sound`) stating whether the four sorrys (three of them
+marked "(owed:)") are tracked debt with a planned sorry-free
+revision, or whether `step_sound` is superseded by the
+value-level route; or (b) link the tracking issue where that
+work already lives. Either answer closes the question this
+report raises.
 
 Honest scope: on the same runner, the full `lean/` core builds
 clean at this commit (exit 0), the documented example Goal

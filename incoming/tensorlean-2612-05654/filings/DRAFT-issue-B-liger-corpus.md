@@ -34,10 +34,14 @@ public corpus covers the FlashAttention (FA2, FA3, FA4) and
 DeepGEMM kernel corpora only, plus its own Lowered and tools
 infrastructure.
 
-Question: is the Liger corpus (kernels, specs, generated
-proofs) published somewhere else, or planned for release? If
-licensing prevents release, a note in the README saying so
-would close the question for future readers.
+One concrete request, so this cannot close as "noted": add a
+short scope note to the root README (and, for the count in
+Part 2 below, to proofs/README.md) stating which of the
+paper's Table 4 corpora are public and which are not. If the
+Liger corpus (kernels, specs, generated proofs) is published
+somewhere else or planned for release, the note can simply
+point to it; if licensing prevents release, the note saying
+so closes the question for future readers.
 
 Honest scope: what is public is in good shape. On the
 auditor's runner the `lean/` core builds clean at this
@@ -80,8 +84,9 @@ cd TensorLean
 git checkout 84150a0d0a1e95e6b8c41c82310a048af23abf0a
 git submodule update --init proofs
 ls proofs/
+grep -n "174" proofs/README.md
 grep -ril liger proofs/ specs/
-grep -ril liger lean/ | head
+grep -ril liger lean/
 ```
 
 Expect: `ls proofs/` shows DeepGEMM, FA2, FA3, FA4, Lowered,
