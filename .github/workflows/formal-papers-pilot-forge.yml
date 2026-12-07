@@ -47,12 +47,20 @@ on:
         description: "Headline declaration, full name"
         required: true
         type: string
+      runner:
+        description: "Runner lane: desktop or laptop (one heavy job per box)"
+        required: true
+        type: choice
+        options:
+          - desktop
+          - laptop
+        default: desktop
 
 permissions:
   contents: read
 
 concurrency:
-  group: formal-papers-pilot-forge
+  group: formal-papers-pilot-forge-${{ inputs.runner }}
   cancel-in-progress: false
 
 env:
@@ -63,7 +71,7 @@ env:
 
 jobs:
   forge:
-    runs-on: [self-hosted, desktop]
+    runs-on: ${{ inputs.runner == 'laptop' && fromJSON('["self-hosted", "laptop"]') || fromJSON('["self-hosted", "desktop"]') }}
     timeout-minutes: 720
     steps:
       - name: Check out this repo

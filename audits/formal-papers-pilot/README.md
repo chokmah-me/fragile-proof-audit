@@ -35,7 +35,7 @@ The five papers:
 3. arXiv:2503.22779 (formal-papers-2025) — random draw 1
    (seed 20261207 over the repo listing, drawn before reading).
 4. arXiv:2501.10826 (formal-papers-2025) — random draw 2, same draw.
-5. Slot 5 — a megatheorem-dependent paper selected by enumerating
+5. Slot 5 — SELECTED at execution: arXiv:2501.03754 (Merca, Ono & Tsai, "Do perfect powers repel partition numbers?", formal-papers-2025), first hit in enumeration order of 2,000 real yaml files (18 megatheorem-dependent found, about 0.9%). Megatheorem: PaperLib.Nat.bennett_siksek_prime_power_gap. Headline decl: Nat.Partition.card_partition_ne_pow_of_mem_primePowerGapSet, module Papers.arxiv_2501_03754.SunTheorem. Fallback was: a megatheorem-dependent paper selected by enumerating
    real repo entries and filtering formalization.yaml axiom lists;
    fallback: a "Refuted Key Results" paper, substitution recorded.
    (The first guessed-ID scan is discarded as evidence: 360 IDs
