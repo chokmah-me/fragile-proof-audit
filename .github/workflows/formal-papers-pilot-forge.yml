@@ -1,0 +1,200 @@
+name: formal-papers-pilot-forge
+
+# Formal Papers statement-fidelity pilot, Layer A forge leg.
+# Bounded 5-paper pilot authorized by the user 2026-12-07 (run with the
+# fixes from the DeepSeek + Hydrogen adversarial review). This workflow
+# does ONE paper per dispatch: sparse-fetch the paper package from its
+# google-deepmind/formal-papers-<period> repo at HEAD (SHA recorded in
+# the evidence), verify the toolchain pin (Lean v4.36.0), fetch the
+# prebuilt caches (lake exe cache get downloads Mathlib, TauCeti and
+# PaperLib caches per the upstream README), build, and take the axiom
+# receipt (lake exe axioms --root Papers plus #print axioms on the
+# headline declaration). It grades LAYER A ONLY (proof against the
+# submitted statement, standard-three axiom closure). The statement
+# layer (M1 read + ST-1..ST-6 probes) is graded in the pilot note from
+# this evidence plus the desk worksheets; this workflow never grades
+# statement fidelity and its PASS must never be quoted as one.
+#
+# Fail-closed on: input shape (strict regexes below), toolchain not
+# v4.36.0, missing lakefile/formalization.yaml. Build and cache legs
+# capture exit codes into evidence files and let the Verdict step
+# judge; evidence uploads ride if: always() right after the legs they
+# protect, and the Verdict step runs if: always().
+#
+# Verdict (Layer A): PASS = cache exit 0, build exit 0, headline
+# #print axioms lists only propext / Classical.choice / Quot.sound
+# (or "does not depend on any axioms"), no sorryAx anywhere in the
+# axioms evidence. PARTIAL = build green but the axiom receipt is
+# incomplete or lists extra axioms (named in verdict.txt). FAIL =
+# anything else (a time-boxed leg records 124).
+
+on:
+  workflow_dispatch:
+    inputs:
+      period_repo:
+        description: "Period repo, e.g. formal-papers-2024"
+        required: true
+        type: string
+      paper_path:
+        description: "Paper dir in that repo, e.g. arxiv/2407.14091"
+        required: true
+        type: string
+      module:
+        description: "Headline module, e.g. Papers.arxiv_2407_14091.MainTheorem"
+        required: true
+        type: string
+      decl:
+        description: "Headline declaration, full name"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: formal-papers-pilot-forge
+  cancel-in-progress: false
+
+env:
+  PERIOD_REPO: ${{ inputs.period_repo }}
+  PAPER_PATH: ${{ inputs.paper_path }}
+  MODULE: ${{ inputs.module }}
+  DECL: ${{ inputs.decl }}
+
+jobs:
+  forge:
+    runs-on: [self-hosted, desktop]
+    timeout-minutes: 720
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Runner probe
+        continue-on-error: true
+        run: |
+          set +e
+          mkdir -p fp-evidence fp-target
+          df -h . || true
+          echo "cpus: $(nproc || echo unknown)"
+          free -h || true
+          uname -a || true
+          exit 0
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Validate inputs and sparse-fetch the paper (fail-closed)
+        run: |
+          set -euo pipefail
+          [[ "$PERIOD_REPO" =~ ^formal-papers-[a-z0-9-]+$ ]] || { echo "FAIL: bad period_repo"; exit 1; }
+          [[ "$PAPER_PATH" =~ ^arxiv/[0-9]{4}\.[0-9]{4,5}$ ]] || { echo "FAIL: bad paper_path"; exit 1; }
+          [[ "$MODULE" =~ ^Papers\.[A-Za-z0-9_.]+$ ]] || { echo "FAIL: bad module"; exit 1; }
+          [[ "$DECL" =~ ^[A-Za-z0-9_.]+$ ]] || { echo "FAIL: bad decl"; exit 1; }
+          rm -rf fp-target
+          mkdir -p fp-target fp-evidence
+          git clone --filter=blob:none --sparse "https://github.com/google-deepmind/${PERIOD_REPO}" fp-target/repo
+          cd fp-target/repo
+          git sparse-checkout set "$PAPER_PATH"
+          git rev-parse HEAD | tee ../../fp-evidence/upstream-sha.txt
+          cd "$PAPER_PATH"
+          grep -q "v4.36.0" lean-toolchain || { echo "FAIL: toolchain is not v4.36.0"; cat lean-toolchain; exit 1; }
+          [ -f lakefile.toml ] || { echo "FAIL: no lakefile.toml"; exit 1; }
+          [ -f formalization.yaml ] || { echo "FAIL: no formalization.yaml"; exit 1; }
+          sha256sum formalization.yaml lakefile.toml lean-toolchain | tee ../../../fp-evidence/pin-hashes.txt
+          cp formalization.yaml ../../../fp-evidence/formalization.yaml
+          cp README.md ../../../fp-evidence/upstream-README.md || true
+
+      - name: Cache fetch (exit captured, verdict judges)
+        run: |
+          set +e
+          cd fp-target/repo/$PAPER_PATH
+          timeout 3600 lake exe cache get > ../../../fp-evidence/cache.log 2>&1
+          echo "$?" > ../../../fp-evidence/cache.exit
+          tail -5 ../../../fp-evidence/cache.log || true
+          exit 0
+
+      - name: Build (exit captured, verdict judges)
+        run: |
+          set +e
+          cd fp-target/repo/$PAPER_PATH
+          timeout 10800 lake build > ../../../fp-evidence/build.log 2>&1
+          echo "$?" > ../../../fp-evidence/build.exit
+          tail -5 ../../../fp-evidence/build.log || true
+          exit 0
+
+      - name: Upload evidence after build legs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fp-pilot-evidence-early
+          path: fp-evidence/
+          if-no-files-found: warn
+
+      - name: Axiom receipt (exit captured, verdict judges)
+        run: |
+          set +e
+          cd fp-target/repo/$PAPER_PATH
+          timeout 3600 lake exe axioms --root Papers > ../../../fp-evidence/axioms-root.txt 2>&1
+          echo "$?" > ../../../fp-evidence/axioms.exit
+          printf 'import %s\n#print axioms %s\n' "$MODULE" "$DECL" | timeout 1800 lake env lean --stdin > ../../../fp-evidence/headline-axioms.txt 2>&1
+          echo "$?" > ../../../fp-evidence/headline-axioms.exit
+          cat ../../../fp-evidence/headline-axioms.txt || true
+          exit 0
+
+      - name: Verdict (Layer A only)
+        if: always()
+        run: |
+          set +e
+          python3 - <<'PYEOF'
+          import os, re, sys
+          ev = "fp-evidence"
+          def rd(name):
+              try:
+                  with open(os.path.join(ev, name)) as f: return f.read()
+              except Exception: return ""
+          def ex(name):
+              t = rd(name).strip()
+              return int(t) if t.lstrip("-").isdigit() else None
+          cache_exit, build_exit = ex("cache.exit"), ex("build.exit")
+          head = rd("headline-axioms.txt"); root = rd("axioms-root.txt")
+          decl = os.environ.get("DECL", "")
+          std = {"propext", "Classical.choice", "Quot.sound"}
+          lines = [l for l in head.splitlines() if decl and decl.split(".")[-1] in l or "depends on axioms" in l or "does not depend" in l]
+          found = set(re.findall(r"\[([^\]]*)\]", head))
+          axioms = set()
+          for group in found:
+              for a in group.split(","):
+                  a = a.strip().strip("'\"")
+                  if a: axioms.add(a)
+          extra = axioms - std
+          sorry = ("sorryAx" in head) or ("sorryAx" in root)
+          notes = []
+          if cache_exit != 0: notes.append(f"cache exit {cache_exit}")
+          if build_exit != 0: notes.append(f"build exit {build_exit}")
+          if sorry: notes.append("sorryAx present in axiom evidence")
+          if extra: notes.append(f"non-standard axioms on headline: {sorted(extra)}")
+          if not head.strip(): notes.append("headline #print axioms output empty")
+          if build_exit == 0 and cache_exit == 0 and not sorry and not extra and head.strip():
+              verdict = "PASS"
+          elif build_exit == 0:
+              verdict = "PARTIAL"
+          else:
+              verdict = "FAIL"
+          with open(os.path.join(ev, "verdict.txt"), "w") as f:
+              f.write(f"LAYER: A (proof vs submitted statement only)\nDECL: {decl}\n")
+              f.write(f"CACHE-EXIT: {cache_exit}\nBUILD-EXIT: {build_exit}\n")
+              f.write(f"HEADLINE-AXIOMS: {sorted(axioms)}\nVERDICT: {verdict}\n")
+              for n in notes: f.write(f"NOTE: {n}\n")
+          print(open(os.path.join(ev, "verdict.txt")).read())
+          PYEOF
+          exit 0
+
+      - name: Upload final evidence with verdict
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fp-pilot-evidence-final
+          path: fp-evidence/
+          if-no-files-found: warn
