@@ -64,6 +64,7 @@ concurrency:
   cancel-in-progress: false
 
 env:
+  EVIDENCE_DIR: ${{ github.workspace }}/fp-evidence
   PERIOD_REPO: ${{ inputs.period_repo }}
   PAPER_PATH: ${{ inputs.paper_path }}
   MODULE: ${{ inputs.module }}
@@ -105,31 +106,32 @@ jobs:
           git clone --filter=blob:none --sparse "https://github.com/google-deepmind/${PERIOD_REPO}" fp-target/repo
           cd fp-target/repo
           git sparse-checkout set "$PAPER_PATH"
-          git rev-parse HEAD | tee ../../fp-evidence/upstream-sha.txt
+          git rev-parse HEAD | tee "$EVIDENCE_DIR/upstream-sha.txt"
+          [ -d "$EVIDENCE_DIR" ] || { echo "FAIL: evidence dir $EVIDENCE_DIR missing"; exit 1; }
           cd "$PAPER_PATH"
           grep -q "v4.36.0" lean-toolchain || { echo "FAIL: toolchain is not v4.36.0"; cat lean-toolchain; exit 1; }
           [ -f lakefile.toml ] || { echo "FAIL: no lakefile.toml"; exit 1; }
           [ -f formalization.yaml ] || { echo "FAIL: no formalization.yaml"; exit 1; }
-          sha256sum formalization.yaml lakefile.toml lean-toolchain | tee ../../../fp-evidence/pin-hashes.txt
-          cp formalization.yaml ../../../fp-evidence/formalization.yaml
-          cp README.md ../../../fp-evidence/upstream-README.md || true
+          sha256sum formalization.yaml lakefile.toml lean-toolchain | tee "$EVIDENCE_DIR/pin-hashes.txt"
+          cp formalization.yaml "$EVIDENCE_DIR/formalization.yaml"
+          cp README.md "$EVIDENCE_DIR/upstream-README.md" || true
 
       - name: Cache fetch (exit captured, verdict judges)
         run: |
           set +e
           cd fp-target/repo/$PAPER_PATH
-          timeout 3600 lake exe cache get > ../../../fp-evidence/cache.log 2>&1
-          echo "$?" > ../../../fp-evidence/cache.exit
-          tail -5 ../../../fp-evidence/cache.log || true
+          timeout 3600 lake exe cache get > "$EVIDENCE_DIR"/cache.log 2>&1
+          echo "$?" > "$EVIDENCE_DIR"/cache.exit
+          tail -5 "$EVIDENCE_DIR"/cache.log || true
           exit 0
 
       - name: Build (exit captured, verdict judges)
         run: |
           set +e
           cd fp-target/repo/$PAPER_PATH
-          timeout 10800 lake build > ../../../fp-evidence/build.log 2>&1
-          echo "$?" > ../../../fp-evidence/build.exit
-          tail -5 ../../../fp-evidence/build.log || true
+          timeout 10800 lake build > "$EVIDENCE_DIR"/build.log 2>&1
+          echo "$?" > "$EVIDENCE_DIR"/build.exit
+          tail -5 "$EVIDENCE_DIR"/build.log || true
           exit 0
 
       - name: Upload evidence after build legs
@@ -144,11 +146,11 @@ jobs:
         run: |
           set +e
           cd fp-target/repo/$PAPER_PATH
-          timeout 3600 lake exe axioms --root Papers > ../../../fp-evidence/axioms-root.txt 2>&1
-          echo "$?" > ../../../fp-evidence/axioms.exit
-          printf 'import %s\n#print axioms %s\n' "$MODULE" "$DECL" | timeout 1800 lake env lean --stdin > ../../../fp-evidence/headline-axioms.txt 2>&1
-          echo "$?" > ../../../fp-evidence/headline-axioms.exit
-          cat ../../../fp-evidence/headline-axioms.txt || true
+          timeout 3600 lake exe axioms --root Papers > "$EVIDENCE_DIR"/axioms-root.txt 2>&1
+          echo "$?" > "$EVIDENCE_DIR"/axioms.exit
+          printf 'import %s\n#print axioms %s\n' "$MODULE" "$DECL" | timeout 1800 lake env lean --stdin > "$EVIDENCE_DIR"/headline-axioms.txt 2>&1
+          echo "$?" > "$EVIDENCE_DIR"/headline-axioms.exit
+          cat "$EVIDENCE_DIR"/headline-axioms.txt || true
           exit 0
 
       - name: Verdict (Layer A only)
@@ -157,7 +159,7 @@ jobs:
           set +e
           python3 - <<'PYEOF'
           import os, re, sys
-          ev = "fp-evidence"
+          ev = os.environ.get("EVIDENCE_DIR", "fp-evidence")
           def rd(name):
               try:
                   with open(os.path.join(ev, name)) as f: return f.read()
