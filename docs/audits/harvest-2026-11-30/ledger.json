@@ -17,12 +17,12 @@
         "status": "PUBLIC",
         "slug": "anthropics/formal-math",
         "branch": "main",
-        "size_kb": 31702,
-        "pushed_at": "2026-11-30",
+        "size_kb": 32176,
+        "pushed_at": "2026-12-02",
         "url": "https://github.com/anthropics/formal-math",
-        "head_sha": "487d55985d80f85f6b749248c513ec43eae38336",
-        "head_date": "2026-11-30",
-        "lean_files": 6464,
+        "head_sha": "6bb031d7ecd6f25331359cd20e5d4333f389da9b",
+        "head_date": "2026-12-02",
+        "lean_files": 6480,
         "tree_truncated": false,
         "has_lakefile": true
       }
@@ -38,12 +38,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1001760,
-        "pushed_at": "2026-11-25",
+        "size_kb": 1012505,
+        "pushed_at": "2026-12-05",
         "url": "https://github.com/openai/math",
-        "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
-        "head_date": "2026-11-25",
-        "lean_files": 53549,
+        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "head_date": "2026-12-05",
+        "lean_files": 53543,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -59,12 +59,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1001760,
-        "pushed_at": "2026-11-25",
+        "size_kb": 1012505,
+        "pushed_at": "2026-12-05",
         "url": "https://github.com/openai/math",
-        "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
-        "head_date": "2026-11-25",
-        "lean_files": 53549,
+        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "head_date": "2026-12-05",
+        "lean_files": 53543,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -80,12 +80,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1001760,
-        "pushed_at": "2026-11-25",
+        "size_kb": 1012505,
+        "pushed_at": "2026-12-05",
         "url": "https://github.com/openai/math",
-        "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
-        "head_date": "2026-11-25",
-        "lean_files": 53549,
+        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "head_date": "2026-12-05",
+        "lean_files": 53543,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -101,12 +101,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1001760,
-        "pushed_at": "2026-11-25",
+        "size_kb": 1012505,
+        "pushed_at": "2026-12-05",
         "url": "https://github.com/openai/math",
-        "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
-        "head_date": "2026-11-25",
-        "lean_files": 53549,
+        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "head_date": "2026-12-05",
+        "lean_files": 53543,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -122,12 +122,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1001760,
-        "pushed_at": "2026-11-25",
+        "size_kb": 1012505,
+        "pushed_at": "2026-12-05",
         "url": "https://github.com/openai/math",
-        "head_sha": "3344da59991ed94f9ba711217b29c1d760badfa6",
-        "head_date": "2026-11-25",
-        "lean_files": 53549,
+        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
+        "head_date": "2026-12-05",
+        "lean_files": 53543,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -247,5 +247,5 @@
       }
     }
   ],
-  "last_health_check": "2026-12-01"
+  "last_health_check": "2026-12-08"
 }

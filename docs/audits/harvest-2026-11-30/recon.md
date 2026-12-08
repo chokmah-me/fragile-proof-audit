@@ -312,3 +312,15 @@ Identifier drift detected:
 - `anthropic-vp-vnp`: {"paper": "URL-BLOCKED", "code": "PUBLIC", "head": "487d559"}
 - `openai-matmul-omega-94`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "3344da5"}
 
+
+## Health check 2026-12-08
+
+Identifier drift detected:
+
+- `anthropic-vp-vnp`: {"paper": "URL-BLOCKED", "code": "PUBLIC", "head": "6bb031d"}
+- `openai-matmul-omega-94`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
+- `openai-smale-lp`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
+- `openai-polynomial-hirsch`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
+- `openai-sunflower-erdos-rado`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
+- `openai-vp-vnp-hierarchy`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
+
