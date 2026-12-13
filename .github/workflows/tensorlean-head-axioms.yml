@@ -1,0 +1,277 @@
+name: tensorlean-head-axioms
+
+# TensorLean HEAD recheck at Daniyel's word 2026-12-13, after
+# issue #11 comment 7678043496 (erangeles): at main 6d255d5
+# step_sound no longer exists. Verified before dispatch:
+# 6d255d5 is 5 commits ahead of audit pin 84150a0; commit
+# 8f29c13 (2026-12-06) "Fix ... StepSound sorrys";
+# StepSound.lean at 6d255d5 has zero sorry (static grep).
+# This leg runs the kernel axiom probe at HEAD on the
+# surviving headline + route theorems, scans StepSound.lean
+# for sorry, and confirms step_sound absence by a separate
+# probe expected to fail with unknown identifier.
+#
+# Targets:
+#   PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound
+#   PtxSem.Symbolic.execSeq_sound_val
+#   PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant
+#   PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val
+#   PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val
+#
+# Verdict: CLEAN-AT-HEAD / CONTAMINATED / TAINTED /
+# INCONCLUSIVE, graded in the verdict step. Says nothing
+# about statement correspondence (whether the restructured
+# development proves the old single-step guarantee).
+# Manual dispatch only, desktop lane (laptop busy/queued).
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tensorlean-head-axioms
+  cancel-in-progress: false
+
+env:
+  TL_COMMIT: "6d255d5dcb2ecf30fdbe3d6a91edb3d5ff33c6a2"
+  PROOF_COMMIT: "948dc9e985b96bd908e6a716c627393b2a728504"
+  EXPECTED_TOOLCHAIN: "leanprover/lean4:v4.34.1"
+  EXPECTED_MATHLIB_REV: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-dispatch checks on this workflow
+        run: python3 scripts/harness/pre_dispatch_checks.py --workflows .github/workflows/tensorlean-head-axioms.yml
+
+  forge:
+    needs: gate
+    runs-on: [self-hosted, desktop]
+    timeout-minutes: 600
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Runner probe
+        continue-on-error: true
+        run: |
+          set +e
+          rm -rf tl-evidence tl-forge
+          mkdir -p tl-evidence tl-forge
+          df -h . || true
+          echo "cpus: $(nproc || echo unknown)"
+          free -h || true
+          uname -a || true
+          exit 0
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Fetch and pin TensorLean (fail-closed checks, exit filed)
+        if: ${{ !cancelled() }}
+        timeout-minutes: 30
+        run: |
+          set +e
+          code=0
+          (
+            set -euo pipefail
+            if ! [[ "$TL_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "TL_COMMIT not 40-hex"; exit 1; fi
+            if ! [[ "$PROOF_COMMIT" =~ ^[0-9a-f]{40}$ ]]; then echo "PROOF_COMMIT not 40-hex"; exit 1; fi
+            git clone https://github.com/TensorLean/TensorLean.git tl-forge/TensorLean
+            git -C tl-forge/TensorLean checkout "$TL_COMMIT"
+            git -C tl-forge/TensorLean submodule update --init proofs
+            test "$(git -C tl-forge/TensorLean rev-parse HEAD)" = "$TL_COMMIT"
+            test "$(git -C tl-forge/TensorLean/proofs rev-parse HEAD)" = "$PROOF_COMMIT"
+            test "$(cat tl-forge/TensorLean/lean-toolchain)" = "$EXPECTED_TOOLCHAIN"
+            python3 -c "import json,sys; m=json.load(open('tl-forge/TensorLean/lean/lake-manifest.json')); revs={p.get('name'): p.get('rev') for p in m.get('packages', [])}; sys.exit(0 if revs.get('mathlib') == sys.argv[1] else 1)" "$EXPECTED_MATHLIB_REV"
+            git -C tl-forge/TensorLean rev-parse HEAD > tl-evidence/tl-head.txt
+            git -C tl-forge/TensorLean/proofs rev-parse HEAD > tl-evidence/proof-head.txt
+          ) > tl-evidence/fetch.log 2>&1
+          code=$?
+          echo "$code" > tl-evidence/fetch.exit
+          cat tl-evidence/fetch.log
+          exit 0
+
+      - name: Upload evidence after fetch
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-head-axioms-evidence-early
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Mathlib cache fetch for the lean core
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          timeout 3600 lake exe cache get > "$GITHUB_WORKSPACE/tl-evidence/cache.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/cache.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/cache.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Build the modules carrying the named theorems
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          timeout 14400 lake build PtxSem.Symbolic.MetaTheory.GridSoundVal PtxSem.Symbolic.MetaTheory.LoopSound Reconstruct.StepVal > "$GITHUB_WORKSPACE/tl-evidence/modbuild.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/modbuild.exit"
+          tail -20 "$GITHUB_WORKSPACE/tl-evidence/modbuild.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after module build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-head-axioms-evidence-build
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Print axioms for the named theorems
+        if: ${{ !cancelled() }}
+        run: |
+          code=0
+          cat > AxiomPrint.lean << 'LEANEOF'
+          import PtxSem.Symbolic.MetaTheory.StepSound
+          import PtxSem.Symbolic.MetaTheory.GridSoundVal
+          import PtxSem.Symbolic.MetaTheory.LoopSound
+          import Reconstruct.StepVal
+          #print axioms PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound
+          #print axioms PtxSem.Symbolic.execSeq_sound_val
+          #print axioms PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant
+          #print axioms PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val
+          #print axioms PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val
+          LEANEOF
+          timeout 3600 lake env lean AxiomPrint.lean > "$GITHUB_WORKSPACE/tl-evidence/axiomprint.log" 2>&1 || code=$?
+          echo "$code" > "$GITHUB_WORKSPACE/tl-evidence/axiomprint.exit"
+          cat "$GITHUB_WORKSPACE/tl-evidence/axiomprint.log" || true
+          test -f PtxSem/Symbolic/MetaTheory/StepSound.lean && grep -rn "sorry" PtxSem/Symbolic/MetaTheory/StepSound.lean > "$GITHUB_WORKSPACE/tl-evidence/stepsound-sorry-scan.txt" || true
+          wc -l < "$GITHUB_WORKSPACE/tl-evidence/stepsound-sorry-scan.txt" > "$GITHUB_WORKSPACE/tl-evidence/stepsound-sorry-count.txt" || true
+          cat > AbsenceProbe.lean << 'LEANEOF2'
+          import PtxSem.Symbolic.MetaTheory.StepSound
+          #print axioms PtxSem.Symbolic.SymRegs.step_sound
+          LEANEOF2
+          acode=0
+          timeout 1800 lake env lean AbsenceProbe.lean > "$GITHUB_WORKSPACE/tl-evidence/absenceprobe.log" 2>&1 || acode=$?
+          echo "$acode" > "$GITHUB_WORKSPACE/tl-evidence/absenceprobe.exit"
+          cat "$GITHUB_WORKSPACE/tl-evidence/absenceprobe.log" || true
+          exit 0
+        working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after axiom print
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-head-axioms-evidence-print
+          path: tl-evidence/
+          if-no-files-found: warn
+
+      - name: Verdict
+        if: always()
+        run: |
+          python3 - << 'PYEOF'
+          import os, re
+          ev = "tl-evidence"
+          def read_exit(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          def read_text(name):
+              p = os.path.join(ev, name)
+              if not os.path.isfile(p):
+                  return None
+              return open(p).read().strip()
+          fetch = read_exit("fetch.exit")
+          cache = read_exit("cache.exit")
+          modbuild = read_exit("modbuild.exit")
+          printexit = read_exit("axiomprint.exit")
+          tl_head = read_text("tl-head.txt")
+          proof_head = read_text("proof-head.txt")
+          fetch_ok = (fetch == "0" and tl_head == os.environ.get("TL_COMMIT")
+                      and proof_head == os.environ.get("PROOF_COMMIT"))
+          log = ""
+          lp = os.path.join(ev, "axiomprint.log")
+          if os.path.isfile(lp):
+              log = open(lp, encoding="utf-8", errors="replace").read()
+          results = {}
+          for m in re.finditer(r"'([^']+)'\s+depends on axioms:\s*\[([^\]]*)\]", log, re.S):
+              name = m.group(1)
+              axioms = [a.strip() for a in m.group(2).replace("\n", " ").split(",") if a.strip()]
+              results[name] = axioms
+          for m in re.finditer(r"'([^']+)'\s+does not depend on any axioms", log):
+              results[m.group(1)] = []
+          def by_suffix(full):
+              return full, results.get(full)
+          controls = []
+          headline = ["PtxSem.Symbolic.GridSoundVal.sgrid_finished_finalMem_sound",
+                      "PtxSem.Symbolic.execSeq_sound_val",
+                      "PtxSem.Symbolic.LoopSound.doWhile_semiring_invariant"]
+          route = ["PtxSem.Symbolic.Reconstruct.StepVal.step_ldv_global_initCell_val",
+                   "PtxSem.Symbolic.Reconstruct.StepVal.step_ld_global_initCell_val"]
+          short = {n: n.rsplit(".", 1)[-1] for n in controls + headline + route}
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          lines = ["TENSORLEAN HEAD AXIOMS VERDICT (6d255d5):"]
+          detail = {}
+          for group, names in (("CONTROL", controls), ("HEADLINE", headline), ("ROUTE", route)):
+              for n in names:
+                  k, v = by_suffix(n)
+                  detail[n] = v
+                  if v is None:
+                      lines.append(group + " " + short[n] + ": NOT RESOLVED")
+                  else:
+                      lines.append(group + " " + short[n] + ": [" + ", ".join(v) + "]")
+          controls_valid = True  # no sorry controls at HEAD; absence probe + sorry scan below
+          headline_resolved = all(detail[n] is not None for n in headline)
+          route_resolved = all(detail[n] is not None for n in route)
+          headline_sorry = [n for n in headline if detail[n] is not None and "sorryAx" in detail[n]]
+          headline_extra = [n for n in headline
+                            if detail[n] is not None and not set(detail[n]) <= allowed]
+          route_sorry = [n for n in route if detail[n] is not None and "sorryAx" in detail[n]]
+          absence_exit = read_exit("absenceprobe.exit")
+          sorry_count = read_text("stepsound-sorry-count.txt")
+          absence_log = ""
+          alp = os.path.join(ev, "absenceprobe.log")
+          if os.path.isfile(alp):
+              absence_log = open(alp, encoding="utf-8", errors="replace").read()
+          absence_proven = (absence_exit not in (None, "0")
+                            and "unknown" in absence_log.lower()
+                            and "step_sound" in absence_log)
+          legs_green = fetch_ok and cache == "0" and modbuild == "0" and printexit == "0"
+          if not (legs_green and controls_valid):
+              verdict = "INCONCLUSIVE"
+          elif headline_sorry:
+              verdict = "CONTAMINATED"
+          elif not (headline_resolved and route_resolved):
+              verdict = "INCONCLUSIVE"
+          elif headline_extra or route_sorry or sorry_count != "0" or not absence_proven:
+              verdict = "TAINTED"
+          else:
+              verdict = "CLEAN-AT-HEAD"
+          lines.insert(1, "VERDICT: " + verdict)
+          lines.append("legs: fetch_ok=" + str(fetch_ok) + " cache.exit=" + str(cache)
+                       + " modbuild.exit=" + str(modbuild) + " axiomprint.exit=" + str(printexit))
+          lines.append("step_sound absence probe exit (nonzero = absent): " + str(absence_exit))
+          lines.append("StepSound.lean sorry scan lines: " + str(sorry_count))
+          lines.append("scope: 5 named theorems at HEAD 6d255d5 plus StepSound sorry scan "
+                       "and step_sound absence probe; says nothing about statement "
+                       "correspondence, other instances, or the Liger corpus.")
+          open(os.path.join(ev, "verdict.txt"), "w").write("\n".join(lines) + "\n")
+          print("\n".join(lines))
+          PYEOF
+
+      - name: Upload final evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-head-axioms-evidence-final
+          path: tl-evidence/
+          if-no-files-found: warn
