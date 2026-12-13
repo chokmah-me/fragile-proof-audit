@@ -22,7 +22,7 @@ name: tensorlean-head-axioms
 # INCONCLUSIVE, graded in the verdict step. Says nothing
 # about statement correspondence (whether the restructured
 # development proves the old single-step guarantee).
-# Manual dispatch only, desktop lane (laptop busy/queued).
+# Manual dispatch only, laptop lane (desktop dark 2026-12-13, moved at his word).
 
 on:
   workflow_dispatch:
@@ -51,7 +51,7 @@ jobs:
 
   forge:
     needs: gate
-    runs-on: [self-hosted, desktop]
+    runs-on: [self-hosted, laptop]
     timeout-minutes: 600
     steps:
       - name: Check out this repo
