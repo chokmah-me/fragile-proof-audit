@@ -1,0 +1,125 @@
+name: erh-statement-tests
+
+# Statement tests for OpenAI ERH challenge definitions at
+# openai/math 0a7d702ba75db81ba09de7600adeefcd637588c1
+# (Sutherland verification page, updated 2026-12-12).
+# Question: M1 or M0; vacuity/uniqueness/specialization tests
+# on the challenge definitions only. No board claim, no PIN.
+# Manual dispatch only, laptop lane, at the user's word
+# 2026-12-13 ("Proceed use dell laptop if needed").
+# No-voided-run rule: exit files per leg, evidence upload
+# if: always(), verdict if: always().
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: erh-statement-tests
+  cancel-in-progress: false
+
+env:
+  EXPECTED_TOOLCHAIN: "leanprover/lean4:v4.34.1"
+  EXPECTED_MATHLIB_REV: "d13f23b723b8a846827a245b89c10fc7d3f11612"
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pre-dispatch checks on this workflow
+        run: python3 scripts/harness/pre_dispatch_checks.py --workflows .github/workflows/erh-statement-tests.yml
+
+  forge:
+    needs: gate
+    runs-on: [self-hosted, laptop]
+    timeout-minutes: 180
+    steps:
+      - name: Check out this repo
+        uses: actions/checkout@v4
+
+      - name: Runner probe
+        continue-on-error: true
+        run: |
+          set +e
+          rm -rf erh-evidence erh-forge
+          mkdir -p erh-evidence erh-forge
+          df -h . || true
+          echo "cpus: $(nproc || echo unknown)"
+          free -h || true
+          uname -a || true
+          exit 0
+
+      - name: Install elan
+        run: |
+          curl https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -sSf | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Stage project and fetch Mathlib cache
+        if: ${{ !cancelled() }}
+        timeout-minutes: 60
+        run: |
+          set -uo pipefail
+          mkdir -p erh-evidence erh-forge/ErhTests
+          cp incoming/erh-statement-tests/lakefile.lean erh-forge/
+          cp incoming/erh-statement-tests/lean-toolchain erh-forge/
+          cp incoming/erh-statement-tests/lake-manifest.json erh-forge/
+          cp incoming/erh-statement-tests/StatementTests.lean erh-forge/ErhTests/
+          cp incoming/erh-statement-tests/ChallengeERH.lean erh-forge/ErhTests/
+          cp incoming/erh-statement-tests/ChallengeHeckeArtin.lean erh-forge/ErhTests/
+          echo 'import Mathlib' > erh-forge/ErhTests.lean
+          grep -q "$EXPECTED_TOOLCHAIN" erh-forge/lean-toolchain
+          grep -q "$EXPECTED_MATHLIB_REV" erh-forge/lake-manifest.json
+          cd erh-forge
+          (lake update && lake exe cache get) > ../erh-evidence/setup.log 2>&1
+          echo $? > ../erh-evidence/setup.exit
+          tail -5 ../erh-evidence/setup.log
+
+      - name: Upload setup evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erh-setup-evidence
+          path: erh-evidence/
+          if-no-files-found: ignore
+
+      - name: Compile challenge files and statement tests
+        if: ${{ !cancelled() }}
+        timeout-minutes: 90
+        run: |
+          set -uo pipefail
+          cd erh-forge
+          for f in ChallengeERH ChallengeHeckeArtin StatementTests; do
+            echo "== $f $(date -u +%H:%M:%S)" >> ../erh-evidence/compile.log
+            timeout 1500 lake env lean "ErhTests/$f.lean" >> ../erh-evidence/compile.log 2>&1
+            echo $? > "../erh-evidence/$f.exit"
+            echo "== $f exit $(cat ../erh-evidence/$f.exit)" >> ../erh-evidence/compile.log
+          done
+          cat ../erh-evidence/compile.log
+
+      - name: Upload compile evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: erh-compile-evidence
+          path: erh-evidence/
+          if-no-files-found: ignore
+
+      - name: Verdict
+        if: always()
+        run: |
+          set -uo pipefail
+          mkdir -p erh-evidence
+          s=$(cat erh-evidence/setup.exit 2>/dev/null || echo missing)
+          a=$(cat erh-evidence/ChallengeERH.exit 2>/dev/null || echo missing)
+          b=$(cat erh-evidence/ChallengeHeckeArtin.exit 2>/dev/null || echo missing)
+          c=$(cat erh-evidence/StatementTests.exit 2>/dev/null || echo missing)
+          echo "setup=$s challengeERH=$a challengeHeckeArtin=$b statementTests=$c"
+          if [ "$s" = "0" ] && [ "$a" = "0" ] && [ "$b" = "0" ] && [ "$c" = "0" ]; then
+            echo "VERDICT: PASS (statement tests compile; axioms in compile.log)"
+          else
+            echo "VERDICT: GAP (a leg failed or is missing; see evidence)"
+          fi
