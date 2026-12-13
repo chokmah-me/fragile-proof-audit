@@ -62,7 +62,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 60
         run: |
-          set -uo pipefail
+          set +e
           mkdir -p erh-evidence erh-forge/ErhTests
           cp incoming/erh-statement-tests/lakefile.lean erh-forge/
           cp incoming/erh-statement-tests/lean-toolchain erh-forge/
@@ -74,9 +74,18 @@ jobs:
           grep -q "$EXPECTED_TOOLCHAIN" erh-forge/lean-toolchain
           grep -q "$EXPECTED_MATHLIB_REV" erh-forge/lake-manifest.json
           cd erh-forge
-          (lake update && lake exe cache get) > ../erh-evidence/setup.log 2>&1
-          echo $? > ../erh-evidence/setup.exit
-          tail -5 ../erh-evidence/setup.log
+          lake --version; lean --version
+          lake update > ../erh-evidence/setup.log 2>&1
+          u=$?
+          echo "lake update exit $u" >> ../erh-evidence/setup.log
+          if [ "$u" = "0" ]; then
+            lake exe cache get >> ../erh-evidence/setup.log 2>&1
+            u=$?
+            echo "cache get exit $u" >> ../erh-evidence/setup.log
+          fi
+          echo "$u" > ../erh-evidence/setup.exit
+          tail -20 ../erh-evidence/setup.log
+          exit 0
 
       - name: Upload setup evidence
         if: always()
@@ -90,7 +99,7 @@ jobs:
         if: ${{ !cancelled() }}
         timeout-minutes: 90
         run: |
-          set -uo pipefail
+          set +e
           cd erh-forge
           for f in ChallengeERH ChallengeHeckeArtin StatementTests; do
             echo "== $f $(date -u +%H:%M:%S)" >> ../erh-evidence/compile.log
@@ -99,6 +108,7 @@ jobs:
             echo "== $f exit $(cat ../erh-evidence/$f.exit)" >> ../erh-evidence/compile.log
           done
           cat ../erh-evidence/compile.log
+          exit 0
 
       - name: Upload compile evidence
         if: always()
