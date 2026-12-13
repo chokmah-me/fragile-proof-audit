@@ -127,14 +127,6 @@ jobs:
           exit 0
         working-directory: tl-forge/TensorLean/lean
 
-      - name: Upload evidence after module build
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: tensorlean-head-axioms-evidence-build
-          path: tl-evidence/
-          if-no-files-found: warn
-
       - name: Print axioms for the named theorems
         if: ${{ !cancelled() }}
         run: |
@@ -165,6 +157,14 @@ jobs:
           cat "$GITHUB_WORKSPACE/tl-evidence/absenceprobe.log" || true
           exit 0
         working-directory: tl-forge/TensorLean/lean
+
+      - name: Upload evidence after module build
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tensorlean-head-axioms-evidence-build
+          path: tl-evidence/
+          if-no-files-found: warn
 
       - name: Upload evidence after axiom print
         if: always()
