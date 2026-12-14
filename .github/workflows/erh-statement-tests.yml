@@ -7,6 +7,9 @@ name: erh-statement-tests
 # on the challenge definitions only. No board claim, no PIN.
 # Manual dispatch only, laptop lane, at the user's word
 # 2026-12-13 ("Proceed use dell laptop if needed").
+# HeckeArtinTests leg (T5-T12) added 2026-12-14 at the user's
+# word ("extended some tests to teh heack and artin defs");
+# dispatch of the extended workflow is a separate tap.
 # No-voided-run rule: exit files per leg, evidence upload
 # if: always(), verdict if: always().
 
@@ -68,6 +71,7 @@ jobs:
           cp incoming/erh-statement-tests/lean-toolchain erh-forge/
           cp incoming/erh-statement-tests/lake-manifest.json erh-forge/
           cp incoming/erh-statement-tests/StatementTests.lean erh-forge/ErhTests/
+          cp incoming/erh-statement-tests/HeckeArtinTests.lean erh-forge/ErhTests/
           cp incoming/erh-statement-tests/ChallengeERH.lean erh-forge/ErhTests/
           cp incoming/erh-statement-tests/ChallengeHeckeArtin.lean erh-forge/ErhTests/
           echo 'import Mathlib' > erh-forge/ErhTests.lean
@@ -101,7 +105,7 @@ jobs:
         run: |
           set +e
           cd erh-forge
-          for f in ChallengeERH ChallengeHeckeArtin StatementTests; do
+          for f in ChallengeERH ChallengeHeckeArtin StatementTests HeckeArtinTests; do
             echo "== $f $(date -u +%H:%M:%S)" >> ../erh-evidence/compile.log
             timeout 1500 lake env lean "ErhTests/$f.lean" >> ../erh-evidence/compile.log 2>&1
             echo $? > "../erh-evidence/$f.exit"
@@ -127,8 +131,9 @@ jobs:
           a=$(cat erh-evidence/ChallengeERH.exit 2>/dev/null || echo missing)
           b=$(cat erh-evidence/ChallengeHeckeArtin.exit 2>/dev/null || echo missing)
           c=$(cat erh-evidence/StatementTests.exit 2>/dev/null || echo missing)
-          echo "setup=$s challengeERH=$a challengeHeckeArtin=$b statementTests=$c"
-          if [ "$s" = "0" ] && [ "$a" = "0" ] && [ "$b" = "0" ] && [ "$c" = "0" ]; then
+          d=$(cat erh-evidence/HeckeArtinTests.exit 2>/dev/null || echo missing)
+          echo "setup=$s challengeERH=$a challengeHeckeArtin=$b statementTests=$c heckeArtinTests=$d"
+          if [ "$s" = "0" ] && [ "$a" = "0" ] && [ "$b" = "0" ] && [ "$c" = "0" ] && [ "$d" = "0" ]; then
             echo "VERDICT: PASS (statement tests compile; axioms in compile.log)"
           else
             echo "VERDICT: GAP (a leg failed or is missing; see evidence)"
