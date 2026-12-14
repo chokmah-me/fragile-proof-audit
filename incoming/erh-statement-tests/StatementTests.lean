@@ -30,11 +30,11 @@ end ERH
 
 end OAI.NumberTheory
 
-open OAI.NumberTheory
+open OAI.NumberTheory Topology
 
 /-- T1: for q = 1, trivialZeros is exactly the negative even integers. -/
 theorem trivialZeros_one (χ : DirichletCharacter ℂ 1) :
-    GRH.trivialZeros χ = {-2 * (n + 1) | (n : ℕ)} := rfl
+    GRH.trivialZeros χ = ({-2 * (n + 1) | (n : ℕ)} : Set ℤ) := rfl
 
 /-- T2: uniqueness of the continuation. Any two Z satisfying IsDedekindZeta
 agree on {1}ᶜ, so the ERH quantifier ranges over at most one function
@@ -83,5 +83,6 @@ theorem isDedekindZeta_of_continuation {K : Type} [Field K] [NumberField K]
       simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hs
       exact sub_ne_zero.mpr hs
   · intro s hs
+    show g s / (s - 1) = NumberField.dedekindZeta K s
     rw [heq s hs]
     field_simp
