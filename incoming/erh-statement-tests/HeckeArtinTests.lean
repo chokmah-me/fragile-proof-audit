@@ -152,7 +152,7 @@ theorem hecke_character_uniformizer_indep {χ : HeckeCharacter K}
     χ.character (ideleSingle v x) = χ.character (ideleSingle v y) := by
   have h := (hD.formula v x hx 0).symm.trans (hD.formula v y hy 0)
   simp only [hv, ite_true, neg_zero, Complex.cpow_zero, mul_one] at h
-  exact sub_left_inj.mp h
+  linear_combination -h
 
 /-- T9 witness: the trivial character is a `HeckeCharacter` (ST-1(a)
 for the character predicate; non-degenerate as a character, it is the
