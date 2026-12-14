@@ -229,7 +229,7 @@ never upgrade a verdict):
   nothing beyond the PARTIAL already recorded.
 
 T1-T4 status: PASS on the runner (Receipt). T5-T12 status:
-RUNS 6-7 GAP, ONE FIX PREPARED. Run 6 (Receipt) compiled the
+PASS on the runner, run 8 (Receipt), after GAP runs 6-7. Run 6 (Receipt) compiled the
 Hecke/Artin leg with exit 1: seven of the twelve printed theorems
 clean on the classical three axioms, five sorryAx-contaminated by
 test-file errors (missing `noncomputable section` for three
@@ -240,11 +240,11 @@ an unknown `Module.finrank_top`, a redundant `Subtype.ext`, and a
 the cancellation step (`sub_left_inj` is the `a - b = c - b` form;
 the goal needs `1 - a = 1 - b`): eleven of twelve clean, T8 alone
 sorryAx. The header hash replaces that step with
-`linear_combination -h`. The definitions under test are untouched;
-every error is in our proof scripts. Re-dispatch is pending the
-user's tap, per the pattern of runs 1-7. Until a clean run lands,
-the T8 claim above is a design claim, and this note's M1
-mechanical closure rests on T1-T7 and T9-T12 as printed clean.
+`linear_combination -h`, and run 8 compiled it clean: all twelve
+printed theorems on exactly the classical three axioms, no
+sorryAx. The definitions under test were untouched throughout;
+every error was in our proof scripts. This note's M1 mechanical
+closure rests on T1-T12 as printed clean in runs 5 and 8.
 
 ## M2 — Argument correspondence
 
@@ -398,9 +398,17 @@ evidence; every repair was checked against the pinned definitions.
   `ff299675742f9d933d25c54dd3e6becd1742d17112e21228265b0bb5eb1d9e65`,
   downloaded and read directly. Eleven of twelve printed theorems
   clean on exactly the classical three axioms; T8 alone sorryAx,
-  on the one remaining cancellation error. Fix prepared at the
-  header hash; re-dispatch pending the user's tap, dell-laptop
-  lane only.
+  on the one remaining cancellation error. Run 8, GitHub run
+  `49328580897`, main `a71e005`, dell-laptop, 2026-12-14, at the
+  user's tap: legs
+  `setup=0 challengeERH=0 challengeHeckeArtin=0 statementTests=0
+  heckeArtinTests=0`, `VERDICT: PASS`; evidence artifact sha256
+  `f0305cc232b4b86d6c83e29070f2e1bf5cea3dbc2cf86f4bf5e487d38b65ebe2`,
+  downloaded and read directly, digest matching the API record.
+  All sixteen printed theorems (T1-T4, T5-T12 with controls) on
+  exactly the classical three axioms, no sorryAx; sorry warnings
+  only the five challenge statements, plus two `if_pos`
+  deprecation warnings in our file.
 - Hash pins: challenge files and test files as in the header.
   Toolchain `leanprover/lean4:v4.34.1`, Mathlib
   `d13f23b723b8a846827a245b89c10fc7d3f11612`, both asserted in the
@@ -408,8 +416,8 @@ evidence; every repair was checked against the pinned definitions.
 
 Closing verdict: PARTIAL. Attachment PASS on Sutherland's cited
 receipt, not re-run here;
-statement fidelity PARTIAL, mechanical half closed by T1-T4 and
-conditional on the T5-T12 runner run as recorded, reading half open at nontrivial characters and
+statement fidelity PARTIAL, mechanical half closed by T1-T12
+(runs 5 and 8), reading half open at nontrivial characters and
 representations; M2 not audited. The 32-gate verdict lock is
 untouched (17 BREAK / 15 PASS).
 
