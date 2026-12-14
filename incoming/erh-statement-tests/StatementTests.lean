@@ -77,12 +77,13 @@ theorem isDedekindZeta_of_continuation {K : Type} [Field K] [NumberField K]
     (heq : ∀ s : ℂ, 1 < s.re → g s = (s - 1) * NumberField.dedekindZeta K s) :
     ERH.IsDedekindZeta K (fun s => g s / (s - 1)) := by
   constructor
-  · apply DifferentiableOn.div hg.differentiableOn _ _
-    · exact (differentiable_id.sub_const 1).differentiableOn
-    · intro s hs
-      simp only [Set.mem_compl_iff, Set.mem_singleton_iff] at hs
-      exact sub_ne_zero.mpr hs
+  · exact hg.differentiableOn.div
+      (differentiable_id.sub_const 1).differentiableOn
+      (fun s hs => sub_ne_zero.mpr hs)
   · intro s hs
     show g s / (s - 1) = NumberField.dedekindZeta K s
     rw [heq s hs]
     field_simp
+
+#print axioms erh_rat_imp_rh_strip
+#print axioms isDedekindZeta_of_continuation
