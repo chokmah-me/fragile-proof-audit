@@ -200,6 +200,7 @@ jobs:
         run: |
           set -o pipefail
           cd "$AB_FLUID/euler-blowup" || { echo "FAIL: project dir missing: $AB_FLUID/euler-blowup"; exit 1; }
+          set +e
           lake update 2>&1 | tee "$GITHUB_WORKSPACE/lake-update.log"
           # Propagate lake update's own exit code: without this the step's
           # exit is the grep check's, so a failed update would be masked
@@ -210,6 +211,7 @@ jobs:
             echo "FAIL: lake update exited $upd"
             exit "$upd"
           fi
+          set -e
           # Fail-fast (harness rule): 'pins different versions' means the
           # satellite revs resolved wrong and cache-get would then compute
           # wrong hashes -- die here, not hours into the build.

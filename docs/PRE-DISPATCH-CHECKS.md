@@ -146,6 +146,22 @@ Proven 2026-11-02: the pre-FM8 checker passed both buggy revisions;
 with FM8 it refuses f5323d3 twice (both kinds) and d6b3c63 once (env
 kind), and passes the fixed 8f8ff1a plus the full 17-workflow corpus.
 
+## FM9 — exit capture under bash -e voids its own evidence
+
+erh-statement-tests run #1 (2026-12-13, workflow at 6ecd190): setup and
+compile legs captured exit codes into .exit files but never ran set +e;
+runner bash -e aborted each step at the first failing command, before the
+exit files were written, verdict GAP with all legs missing. FM9 refuses a
+run block that captures $? or writes a .exit file without set +e before the
+first trigger and no set -e re-arming between. Bare `cmd || var=$?` is
+exempt (K14 governs it); set inside a ( ... ) subshell neither arms nor
+disarms the outer shell; embedded Python sys.exit( is never flagged.
+Proven 2026-12-14: refuses 6ecd190 twice (setup, compile), passes fixed
+7ddfe7d and the full 23-workflow corpus after fixing aaronson-ambainis and
+ab-fluid-euler true positives and the yang-mills function-definition false
+positive. Addition gate: replaces the procedural adversarial-read catch for
+this class; scope = workflow lint only; review 2027-01-01 hygiene run.
+
 ## Forge gate job — the dispatch-point catch (option A, adopted 2026-10-27)
 
 The chained `dispatch_gate.sh` call is a convention: a caller can forget

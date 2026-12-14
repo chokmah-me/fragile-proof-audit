@@ -302,7 +302,107 @@ def check_workflow_lint(path):
                           "value is rejected by action path validation")
     check_fm7(path, lines)
     check_fm8(path, lines)
+    check_fm9(path, lines)
 
+
+# FM9: bash -e aborts before exit file written (trigger: $? capture or redirect to *.exit)
+# erh run 49137508823
+# parent D1/K14
+
+FM9_ASSIGN_RE = re.compile(r'(?:^|[\s;&|(])[A-Za-z_]\w*=\$\?')
+FM9_OR_ASSIGN_RE = re.compile(r'\|\|\s*[A-Za-z_]\w*=\$\?')
+FM9_ECHO_RE = re.compile(r'\becho\b[^\n]*\$\?')
+FM9_REDIR_RE = re.compile(
+    r'>>?\s*(?:"[^"]*\.exit"|\'[^\']*\.exit\'|[^\s;&|<>"\']*\.exit(?![\w.(]))')
+FM9_SET_RE = re.compile(r'(?:^|[\s;&|(])set(?=\s|$)((?:\s+[^\s;&|()]+)*)')
+FM9_SYS_EXIT_RE = re.compile(r'sys\.exit\(')
+
+
+def _fm9_trigger_positions(line, has_exit):
+    out = []
+    out += [m.start() for m in FM9_ECHO_RE.finditer(line)]
+    # .exit redirection triggers only when it captures $? on the same
+    # line; `echo "$code" > x.exit` after a guarded `|| code=$?` cannot
+    # be aborted by bash -e (corpus adjudication 2026-12-14).
+    if '$?' in line:
+        out += [m.start() for m in FM9_REDIR_RE.finditer(line)]
+    for m in FM9_ASSIGN_RE.finditer(line):
+        # `cmd || var=$?` is exempt: the || guards cmd, so bash -e cannot
+        # abort before the capture, even if a later line writes .exit
+        # (corpus adjudication 2026-12-14, tensorlean legs).
+        if not FM9_OR_ASSIGN_RE.search(line):
+            out.append(m.start())
+    return out
+
+
+def _fm9_apply_set(args, st):
+    pend = None
+    for tok in args:
+        if tok == '--':
+            break
+        if pend:
+            if tok == 'errexit':
+                st['e'] = (pend == '-')
+            pend = None
+            continue
+        if re.fullmatch(r'[+-][A-Za-z]+', tok):
+            if 'e' in tok[1:]:
+                st['e'] = (tok[0] == '-')
+            if 'o' in tok[1:]:
+                pend = tok[0]
+
+
+def _fm9_scan_block(script):
+    src = [(i, l) for i, l in enumerate(script.splitlines())
+           if not l.lstrip().startswith('#')]
+    clean = [(i, raw, FM9_SYS_EXIT_RE.sub('', raw)) for i, raw in src]
+    has_exit = any(FM9_REDIR_RE.search(c) for _, _, c in clean)
+    st = {'e': True}  # bash -e is in effect at block start
+    for i, raw, line in clean:
+        events = [(m.start(), 1, m.group(1)) for m in FM9_SET_RE.finditer(line)]
+        events += [(p, 0, None) for p in _fm9_trigger_positions(line, has_exit)]
+        for _, kind, args in sorted(events, key=lambda e: (e[0], e[1])):
+            if kind:
+                _fm9_apply_set(args.split(), st)
+            elif st['e']:
+                return i, raw
+    return None
+
+
+def check_fm9(path, lines):
+    # Subshell-aware errexit scan. Lines inside a ( ... ) subshell, including
+    # the line that opens it and the line that closes it, are masked before
+    # _fm9_scan_block runs, so set -e / set +e inside a subshell neither arms
+    # nor disarms the outer shell's errexit state. Masked lines become blank
+    # so line numbers stay aligned with the original file.
+    str_re = re.compile(r'"(?:\\.|[^"\\])*"|\'[^\']*\'')
+    comment_re = re.compile(r'(^|\s)#.*$')
+    subshell_open_re = re.compile(r'^\s*\(')
+
+    def paren_delta(raw):
+        s = str_re.sub('""', raw)
+        s = comment_re.sub('', s)
+        return s.count('(') - s.count(')')
+
+    def mask_subshells(script):
+        out = []
+        depth = 0
+        for raw in script.splitlines():
+            start_depth = depth
+            depth = max(0, depth + paren_delta(raw))
+            if (start_depth > 0 or depth > 0
+                    or subshell_open_re.match(raw)):
+                out.append('')
+            else:
+                out.append(raw)
+        return '\n'.join(out)
+
+    for start, script in extract_run_blocks(lines):
+        hit = _fm9_scan_block(mask_subshells(script))
+        if hit:
+            i, raw = hit
+            refuse('FM9', f'{path}:{start + i} trigger `{raw.strip()}`: '
+                          f'bash -e aborts before exit file written')
 
 # --- FM7: probe gating + df use-before-create (eth-forge run #1, 2026-10-27) --
 # Run #1 died in 4s: the Runner probe ran `df -h "$ETH_TARGET"` before the

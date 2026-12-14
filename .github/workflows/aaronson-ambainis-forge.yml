@@ -422,8 +422,10 @@ jobs:
           cd aa-thm
           python3 "$RUNNER_TEMP/aa-seed.py" . > ../aa-evidence/seed-thm.log 2>&1
           grep -q "ALL SEEDED" ../aa-evidence/seed-thm.log
+          set +e
           timeout 1800 lake exe cache get > ../aa-evidence/cache-thm.log 2>&1
           echo "cache get exit: $?" >> ../aa-evidence/cache-thm.log
+          set -e
           if [ "$(cat ../aa-evidence/systemd-ok.txt)" != "1" ]; then
             echo "no systemd user session (see systemd-probe.log); comparator not run" > ../aa-evidence/comparator.log
             echo "97" > ../aa-evidence/comparator-exit.txt
