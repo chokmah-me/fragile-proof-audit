@@ -12,6 +12,8 @@ namespace OAI.NumberTheory.ExtendedRiemannHypothesis
 open NumberField IsDedekindDomain
 open scoped Classical
 
+noncomputable section
+
 /-- Nonzero prime ideal of a number field. -/
 abbrev FinitePrime (K : Type) [Field K] [NumberField K] :=
   HeightOneSpectrum (𝓞 K)
@@ -118,7 +120,7 @@ theorem regularOffCriticalLine_zeros {L : ℂ → ℂ}
 degenerate `L`; the binding content is the conjunction with
 `IsLFunction` (Euler product plus nonvanishing on `Re s > 1`). -/
 theorem regularOffCriticalLine_one : RegularOffCriticalLine (1 : ℂ → ℂ) :=
-  fun s _ _ _ => ⟨analyticAt_const, one_ne_zero⟩
+  fun _s _ _ _ => ⟨analyticAt_const, one_ne_zero⟩
 
 /-- T6 mutant rejection: the constant `0` is not an `IsLFunction` for
 any `D`, `S` (the `ne` field at `s = 2`). -/
@@ -149,8 +151,8 @@ theorem hecke_character_uniformizer_indep {χ : HeckeCharacter K}
     (hy : Valued.v y.val = WithZero.exp (-1 : ℤ)) :
     χ.character (ideleSingle v x) = χ.character (ideleSingle v y) := by
   have h := (hD.formula v x hx 0).symm.trans (hD.formula v y hy 0)
-  simp only [hv, if_true, neg_zero, Complex.cpow_zero, mul_one] at h
-  exact sub_left_injective h
+  simp only [hv, ite_true, neg_zero, Complex.cpow_zero, mul_one] at h
+  exact sub_left_inj.mp h
 
 /-- T9 witness: the trivial character is a `HeckeCharacter` (ST-1(a)
 for the character predicate; non-degenerate as a character, it is the
@@ -174,8 +176,8 @@ theorem hasHeckeEulerFactors_trivial_apply
     (v : FinitePrime K) (s : ℂ) :
     D v s = 1 - (v.asIdeal.absNorm : ℂ) ^ (-s) := by
   obtain ⟨x, hx⟩ := hD.exists_uniformizer v
-  rw [hD.formula v x hx s]
-  simp [trivialHeckeCharacter_unramified v, trivialHeckeCharacter]
+  rw [hD.formula v x hx s, if_pos (trivialHeckeCharacter_unramified v)]
+  simp [trivialHeckeCharacter]
 
 /-- T9 non-vacuity, conditional on the ambient uniformizer existence
 the predicate bundles: given a uniformizer at every prime, the pair
@@ -189,7 +191,8 @@ theorem hasHeckeEulerFactors_trivial_of_uniformizers
       (fun v s => 1 - (v.asIdeal.absNorm : ℂ) ^ (-s)) where
   exists_uniformizer := hex
   formula v x _ s := by
-    simp [trivialHeckeCharacter_unramified v, trivialHeckeCharacter]
+    rw [if_pos (trivialHeckeCharacter_unramified v)]
+    simp [trivialHeckeCharacter]
 
 /-- T10: `D` is pinned by `ρ`. Two denominator families satisfying
 `HasArtinEulerFactors ρ` agree everywhere (same prime above `v`, same
@@ -232,22 +235,19 @@ theorem det_trivial_inertiaInvariants {F : Type} [Field F]
     intro g'
     simp
   have hfin : Module.finrank ℂ p = 1 := by
-    rw [htop]
-    simp [Module.finrank_top]
+    rw [htop, finrank_top]
+    exact CommSemiring.finrank_self ℂ
   have hrestrict :
       ((Representation.trivial ℂ Gal(F/K) ℂ) g).restrict hh
         = LinearMap.id := by
     ext x
-    apply Subtype.ext
     simp
   rw [hrestrict]
   have hsub : (1 : p →ₗ[ℂ] p)
         - ((v.asIdeal.absNorm : ℂ) ^ (-s)) • LinearMap.id
       = (1 - (v.asIdeal.absNorm : ℂ) ^ (-s)) • (1 : p →ₗ[ℂ] p) := by
-    rw [sub_smul, one_smul]
-    congr 1
     ext x
-    simp
+    simp [sub_smul]
   rw [hsub, LinearMap.det_smul, hfin, pow_one]
   simp
 
@@ -312,5 +312,7 @@ theorem isLFunction_denominator_ne_zero {D : FinitePrime K → ℂ → ℂ}
 #print axioms hasArtinEulerFactors_trivial_apply
 #print axioms hasArtinEulerFactors_trivial_of_ambient
 #print axioms isLFunction_denominator_ne_zero
+
+end
 
 end OAI.NumberTheory.ExtendedRiemannHypothesis

@@ -25,7 +25,9 @@ section. Challenge files as held in this repo under
 `a7c8beb0386687afb40244e7c6549b3a4fe1120a541c5e38199e9ece270f4ee8`.
 Our statement tests: `StatementTests.lean` (T1-T4) sha256
 `bc88521e1d410d90a0f8b6de27bee9ad11419706e4c5967344d6fbec47a8493d`,
-`HeckeArtinTests.lean` (T5-T12) sha256 `7e139438d2584c814de19fd22d9ce31a84c3eecb5d92d644e6b6d1f5e2f552bc`.
+`HeckeArtinTests.lean` (T5-T12) sha256 `7e4e28579ad9ef196b75363219f64b851efca7ea9c496facdcb0828328545331`
+(as fixed after run 6; run 6 compiled the earlier hash
+`7e139438d2584c814de19fd22d9ce31a84c3eecb5d92d644e6b6d1f5e2f552bc`).
 **Agent provenance:** Muse (Meta), model `Muse Spark 1.3`, run dates
 2026-12-13 to 2026-12-14. Skills: Chokmah research engine
 (objection-first) for the assessment, lean proof forge for the
@@ -225,14 +227,19 @@ never upgrade a verdict):
   nothing beyond the PARTIAL already recorded.
 
 T1-T4 status: PASS on the runner (Receipt). T5-T12 status:
-PREPARED, NOT YET COMPILED. The test file and the extended workflow
-leg landed 2026-12-14; a local single-file compile on the VM timed
-out at 900 s with an empty log (import-Mathlib IO-bound, the same
-failure mode recorded 2026-12-13), and runner dispatch is pending
-the user's tap, per the pattern of runs 1-5. Every T5-T12 claim
-above is a design claim conditional on that run passing; if a leg
-fails, this note's M1 mechanical closure falls back to T1-T4 and
-the failure is post-mortemed before any re-dispatch.
+RUN 6 GAP, FIXES PREPARED. Run 6 (Receipt) compiled the Hecke/Artin
+leg with exit 1: seven of the twelve printed theorems clean on the
+classical three axioms, five sorryAx-contaminated by test-file
+errors (missing `noncomputable section` for three definitions,
+`sub_left_injective` for `sub_left_inj`, two `simp` calls that did
+not discharge the unramified `if`, an unknown `Module.finrank_top`,
+a redundant `Subtype.ext`, and a `sub_smul` rewrite in the wrong
+direction). The definitions under test are untouched; every error
+is in our proof scripts. Fixes for all of them are in the header
+hash; re-dispatch is pending the user's tap, per the pattern of
+runs 1-6. Until a clean run lands, the T5-T12 claims above are
+design claims plus the seven clean theorems, and this note's M1
+mechanical closure rests on T1-T4 and those seven.
 
 ## M2 — Argument correspondence
 
@@ -365,13 +372,23 @@ evidence; every repair was checked against the pinned definitions.
   the workflow were GAP on harness and test-file errors,
   post-mortemed in the workflow history; the FM9 exit-capture catch
   landed at `a8da720` before run 5.
-- Statement tests T5-T12 (ours): no runner receipt yet. Prepared
-  2026-12-14 in `HeckeArtinTests.lean` at the header hash, workflow
-  leg added with per-leg exit file and `if: always()` verdict,
-  pre-dispatch gate PASS (K13/K14 lint, FM9 set +e legs), verdict
-  step simulated locally on dummy exit files. Local VM compile
-  attempt timed out at 900 s, empty log, no verdict claimed from
-  it. Dispatch pending the user's tap; dell-laptop lane only.
+- Statement tests T5-T12 (ours): run 6 GAP. Prepared 2026-12-14
+  in `HeckeArtinTests.lean`, workflow leg added with per-leg exit
+  file and `if: always()` verdict, pre-dispatch gate PASS. Local VM
+  compile attempt timed out at 900 s, empty log, no verdict claimed
+  from it. Run 6, GitHub run `49304007274`, main `28b1019`,
+  dell-laptop, 2026-12-14: gate success, forge success (the verdict
+  step is report-only), legs
+  `setup=0 challengeERH=0 challengeHeckeArtin=0 statementTests=0
+  heckeArtinTests=1`, `VERDICT: GAP`. Evidence artifact
+  `erh-compile-evidence` sha256
+  `9076c595a2ed63789b9ce2b8ffbf060b4ceafac0f5a5295e75fdfefa6c38ced2`,
+  downloaded and read directly. Clean on exactly the classical
+  three axioms: T5, T6 and its two controls, T7, T10, T12.
+  sorryAx-contaminated by the test-file errors listed under M1:
+  T8, T9 (both theorems), T11 (both theorems). Fixes prepared at
+  the header hash; re-dispatch pending the user's tap, dell-laptop
+  lane only.
 - Hash pins: challenge files and test files as in the header.
   Toolchain `leanprover/lean4:v4.34.1`, Mathlib
   `d13f23b723b8a846827a245b89c10fc7d3f11612`, both asserted in the
