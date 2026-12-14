@@ -81,6 +81,10 @@ theorem isDedekindZeta_of_continuation {K : Type} [Field K] [NumberField K]
       (differentiable_id.sub_const 1).differentiableOn
       (fun s hs => sub_ne_zero.mpr hs)
   · intro s hs
+    have hs1 : s - 1 ≠ 0 := sub_ne_zero.mpr (by
+      intro h
+      rw [h] at hs
+      simp at hs)
     show g s / (s - 1) = NumberField.dedekindZeta K s
     rw [heq s hs]
     field_simp
