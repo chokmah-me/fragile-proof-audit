@@ -324,3 +324,16 @@ Identifier drift detected:
 - `openai-sunflower-erdos-rado`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
 - `openai-vp-vnp-hierarchy`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "231fff3"}
 
+
+## Health check 2026-12-15
+
+Identifier drift detected:
+
+- `openai-matmul-omega-94`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "d8a83e9"}
+- `openai-smale-lp`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "d8a83e9"}
+- `openai-polynomial-hirsch`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "d8a83e9"}
+- `openai-sunflower-erdos-rado`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "d8a83e9"}
+- `openai-vp-vnp-hierarchy`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "d8a83e9"}
+- `lpp-differentiability-lean`: {"paper": "VERIFIED", "code": "PUBLIC", "head": "aed266c"}
+- `equiangular-lines-18-20`: {"paper": "VERIFIED", "code": "PUBLIC", "head": "5845a86"}
+

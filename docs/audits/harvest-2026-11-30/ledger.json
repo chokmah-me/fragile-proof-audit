@@ -38,12 +38,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1012505,
-        "pushed_at": "2026-12-05",
+        "size_kb": 1089804,
+        "pushed_at": "2026-12-15",
         "url": "https://github.com/openai/math",
-        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
-        "head_date": "2026-12-05",
-        "lean_files": 53543,
+        "head_sha": "d8a83e95f2784780115951f4e26343f0de305676",
+        "head_date": "2026-12-15",
+        "lean_files": 53307,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -59,12 +59,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1012505,
-        "pushed_at": "2026-12-05",
+        "size_kb": 1089804,
+        "pushed_at": "2026-12-15",
         "url": "https://github.com/openai/math",
-        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
-        "head_date": "2026-12-05",
-        "lean_files": 53543,
+        "head_sha": "d8a83e95f2784780115951f4e26343f0de305676",
+        "head_date": "2026-12-15",
+        "lean_files": 53307,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -80,12 +80,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1012505,
-        "pushed_at": "2026-12-05",
+        "size_kb": 1089804,
+        "pushed_at": "2026-12-15",
         "url": "https://github.com/openai/math",
-        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
-        "head_date": "2026-12-05",
-        "lean_files": 53543,
+        "head_sha": "d8a83e95f2784780115951f4e26343f0de305676",
+        "head_date": "2026-12-15",
+        "lean_files": 53307,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -101,12 +101,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1012505,
-        "pushed_at": "2026-12-05",
+        "size_kb": 1089804,
+        "pushed_at": "2026-12-15",
         "url": "https://github.com/openai/math",
-        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
-        "head_date": "2026-12-05",
-        "lean_files": 53543,
+        "head_sha": "d8a83e95f2784780115951f4e26343f0de305676",
+        "head_date": "2026-12-15",
+        "lean_files": 53307,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -122,12 +122,12 @@
         "status": "PUBLIC",
         "slug": "openai/math",
         "branch": "main",
-        "size_kb": 1012505,
-        "pushed_at": "2026-12-05",
+        "size_kb": 1089804,
+        "pushed_at": "2026-12-15",
         "url": "https://github.com/openai/math",
-        "head_sha": "231fff3d84657fd4e36282e32c099d048bbe6b68",
-        "head_date": "2026-12-05",
-        "lean_files": 53543,
+        "head_sha": "d8a83e95f2784780115951f4e26343f0de305676",
+        "head_date": "2026-12-15",
+        "lean_files": 53307,
         "tree_truncated": true,
         "has_lakefile": false
       }
@@ -150,15 +150,15 @@
         "status": "PUBLIC",
         "slug": "cjanjigi/LPP",
         "branch": "main",
-        "size_kb": 3740,
-        "pushed_at": "2026-11-27",
+        "size_kb": 4722,
+        "pushed_at": "2026-12-14",
         "url": "https://github.com/cjanjigi/LPP",
-        "head_sha": "f4ce21433aac9a4e94d6bdf18b132b7650617439",
-        "head_date": "2026-11-27",
-        "lean_files": 1365,
+        "head_sha": "aed266c9cd28dde9f8b1744603dd37621472c0f7",
+        "head_date": "2026-12-14",
+        "lean_files": 1710,
         "tree_truncated": false,
         "has_lakefile": true,
-        "lean_toolchain": "leanprover/lean4:v4.35.0-rc2"
+        "lean_toolchain": "leanprover/lean4:v4.36.0"
       }
     },
     {
@@ -223,7 +223,7 @@
       "paper": {
         "status": "VERIFIED",
         "arxiv_id": "2611.34855",
-        "title": "Real equiangular lines in dimensions 18-20 and sharp fixed-angle bounds",
+        "title": "Extremal equiangular lines in fixed dimension and at a prescribed angle",
         "authors": [
           "Valjakas Djaljapayan",
           "Zhen-Qi Liao",
@@ -236,16 +236,16 @@
         "status": "PUBLIC",
         "slug": "Wideep886/Equiangular_Lines_Maxima",
         "branch": "main",
-        "size_kb": 34518,
-        "pushed_at": "2026-11-26",
+        "size_kb": 36802,
+        "pushed_at": "2026-12-08",
         "url": "https://github.com/Wideep886/Equiangular_Lines_Maxima",
-        "head_sha": "9277bb18595757c7383cacf313936b57060ef834",
-        "head_date": "2026-11-26",
+        "head_sha": "5845a86e4a6768754a2e94a33b6ee571bdf658d1",
+        "head_date": "2026-12-08",
         "lean_files": 0,
         "tree_truncated": false,
         "has_lakefile": false
       }
     }
   ],
-  "last_health_check": "2026-12-08"
+  "last_health_check": "2026-12-15"
 }
