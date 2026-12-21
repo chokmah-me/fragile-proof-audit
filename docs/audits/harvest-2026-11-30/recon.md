@@ -337,3 +337,14 @@ Identifier drift detected:
 - `lpp-differentiability-lean`: {"paper": "VERIFIED", "code": "PUBLIC", "head": "aed266c"}
 - `equiangular-lines-18-20`: {"paper": "VERIFIED", "code": "PUBLIC", "head": "5845a86"}
 
+
+## Health check 2026-12-21
+
+Identifier drift detected:
+
+- `openai-matmul-omega-94`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "25d68c0"}
+- `openai-smale-lp`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "25d68c0"}
+- `openai-polynomial-hirsch`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "25d68c0"}
+- `openai-sunflower-erdos-rado`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "25d68c0"}
+- `openai-vp-vnp-hierarchy`: {"paper": "URL-RESOLVED", "code": "PUBLIC", "head": "25d68c0"}
+
