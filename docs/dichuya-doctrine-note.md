@@ -57,4 +57,5 @@ note's dichuya as the anti-drift citation discipline behind the Sec. 3
 disposition taxonomy, not as a map to BREAK mechanics, and flagged the
 arguendo-premise half of the mapping as this note's extrapolation, not a
 claim the paper makes. The full correspondence map and adjudication are
-held in his your_files as `talmudic-correspondences-map.md`.
+in this repo as `docs/talmudic-correspondences-map.md` (landed the same
+morning, after this note).
