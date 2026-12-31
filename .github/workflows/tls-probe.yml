@@ -1,0 +1,95 @@
+name: tls-probe
+on:
+  push:
+    branches: [tls-probe-dell-2026-12-31]
+    paths: [probe-trigger.txt, .github/workflows/tls-probe.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe-laptop:
+    runs-on: [self-hosted, laptop]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe TLS stack (laptop)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          OUT=probe-results/tls-probe-laptop.md
+          mkdir -p probe-results
+          {
+            echo "# TLS probe: laptop lane (Dell)"
+            echo "date-utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "hostname: $(hostname)"
+            echo "uname: $(uname -a)"
+            grep PRETTY_NAME /etc/os-release
+            echo "--- openssl version"; openssl version -a 2>&1 | head -3
+            echo "--- openssl tls1.3 ciphers"; openssl ciphers -s -tls1_3 2>&1
+            echo "--- openssl providers"; openssl list -providers 2>&1
+            echo "--- python ssl"; python3 -c "import ssl; print(ssl.OPENSSL_VERSION)" 2>&1
+            echo "--- curl live negotiation"; timeout 30 curl -sv https://www.google.com -o /dev/null 2>&1 | grep -i "SSL connection"
+            echo "--- windows interop"
+            if command -v powershell.exe >/dev/null 2>&1; then
+              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name" 2>&1 | tr -d '\r'
+              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -i "schannel" | head -3
+            else
+              echo "powershell.exe not reachable from this runner shell"
+            fi
+          } > "$OUT" 2>&1
+          cat "$OUT"
+          exit 0
+      - name: Save results (laptop)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "tls-probe"
+          git config user.email "tls-probe@localhost"
+          git switch -c tls-probe-results-laptop
+          git add probe-results/tls-probe-laptop.md
+          git commit -m "TLS probe results: laptop (Dell) 2026-12-31"
+          git push origin HEAD:tls-probe-results-laptop || { git fetch origin tls-probe-results-laptop; git rebase origin/tls-probe-results-laptop; git push origin HEAD:tls-probe-results-laptop; }
+  probe-desktop:
+    runs-on: [self-hosted, desktop]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe TLS stack (desktop)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          OUT=probe-results/tls-probe-desktop.md
+          mkdir -p probe-results
+          {
+            echo "# TLS probe: desktop lane (HP EliteBook)"
+            echo "date-utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            echo "hostname: $(hostname)"
+            echo "uname: $(uname -a)"
+            grep PRETTY_NAME /etc/os-release
+            echo "--- openssl version"; openssl version -a 2>&1 | head -3
+            echo "--- openssl tls1.3 ciphers"; openssl ciphers -s -tls1_3 2>&1
+            echo "--- openssl providers"; openssl list -providers 2>&1
+            echo "--- python ssl"; python3 -c "import ssl; print(ssl.OPENSSL_VERSION)" 2>&1
+            echo "--- curl live negotiation"; timeout 30 curl -sv https://www.google.com -o /dev/null 2>&1 | grep -i "SSL connection"
+            echo "--- windows interop"
+            if command -v powershell.exe >/dev/null 2>&1; then
+              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name" 2>&1 | tr -d '\r'
+              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -i "schannel" | head -3
+            else
+              echo "powershell.exe not reachable from this runner shell"
+            fi
+          } > "$OUT" 2>&1
+          cat "$OUT"
+          exit 0
+      - name: Save results (desktop)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "tls-probe"
+          git config user.email "tls-probe@localhost"
+          git switch -c tls-probe-results-desktop
+          git add probe-results/tls-probe-desktop.md
+          git commit -m "TLS probe results: desktop (HP) 2026-12-31"
+          git push origin HEAD:tls-probe-results-desktop || { git fetch origin tls-probe-results-desktop; git rebase origin/tls-probe-results-desktop; git push origin HEAD:tls-probe-results-desktop; }
