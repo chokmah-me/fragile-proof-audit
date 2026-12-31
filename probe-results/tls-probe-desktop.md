@@ -1,5 +1,5 @@
 # TLS probe: desktop lane (HP EliteBook)
-date-utc: 2026-12-31T16:54:03Z
+date-utc: 2026-12-31T16:57:08Z
 hostname: DESKTOP-7HDI2D1
 uname: Linux DESKTOP-7HDI2D1 6.18.58.1-microsoft-standard-WSL2 #1 SMP PREEMPT_DYNAMIC Tue Oct 27 00:24:11 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux
 PRETTY_NAME="Ubuntu 24.04.5 LTS"
@@ -51,6 +51,8 @@ TLS_PSK_WITH_AES_256_CBC_SHA384
 TLS_PSK_WITH_AES_128_CBC_SHA256
 TLS_PSK_WITH_NULL_SHA384
 TLS_PSK_WITH_NULL_SHA256
+--- Get-TlsEccCurve
 * schannel: disabled automatic use of client certificate
 * schannel: remote party requests renegotiation
 * schannel: renegotiating SSL/TLS connection
+* schannel: SSL/TLS connection renegotiated
