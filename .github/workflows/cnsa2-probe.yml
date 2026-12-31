@@ -1,0 +1,75 @@
+name: cnsa2-probe
+on:
+  push:
+    branches: [cnsa2-probe-dispatch-2026-12-31]
+    paths: [cnsa2-probe-trigger.txt, .github/workflows/cnsa2-probe.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  probe-laptop:
+    runs-on: [self-hosted, laptop]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe stacks via cnsa2-gate-probe (laptop)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          rm -rf probe-src probe-out
+          git clone --depth 1 https://github.com/chokmah-me/cnsa2-gate-probe.git probe-src > clone-log.txt 2>&1
+          mkdir -p probe-out
+          ( cd probe-src && sh wrappers/run-wsl-with-windows.sh www.google.com ) > probe-out/run-log.txt 2>&1
+          cp probe-src/capture-wsl/gate-sheet.md probe-out/gate-sheet-linux.md 2>/dev/null
+          cp probe-src/capture-windows-via-wsl/gate-sheet.md probe-out/gate-sheet-windows.md 2>/dev/null
+          ls -la probe-out
+          exit 0
+      - name: Save results (laptop)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "cnsa2-probe"
+          git config user.email "cnsa2-probe@localhost"
+          mkdir -p /tmp/cnsa2-laptop && cp -r probe-out/. /tmp/cnsa2-laptop/ 2>/dev/null || true
+          git fetch origin cnsa2-probe-results-laptop && git switch -C cnsa2-probe-results-laptop origin/cnsa2-probe-results-laptop || git switch -c cnsa2-probe-results-laptop
+          mkdir -p probe-results
+          cp /tmp/cnsa2-laptop/gate-sheet-linux.md probe-results/gate-sheet-laptop-linux.md 2>/dev/null || true
+          cp /tmp/cnsa2-laptop/gate-sheet-windows.md probe-results/gate-sheet-laptop-windows.md 2>/dev/null || true
+          cp /tmp/cnsa2-laptop/run-log.txt probe-results/run-log-laptop.txt 2>/dev/null || true
+          git add probe-results/
+          git commit -m "cnsa2-gate-probe results: laptop 2026-12-31" || echo "no changes"
+          git push origin HEAD:cnsa2-probe-results-laptop
+  probe-desktop:
+    runs-on: [self-hosted, desktop]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Probe stacks via cnsa2-gate-probe (desktop)
+        continue-on-error: true
+        shell: bash
+        run: |
+          set +e
+          rm -rf probe-src probe-out
+          git clone --depth 1 https://github.com/chokmah-me/cnsa2-gate-probe.git probe-src > clone-log.txt 2>&1
+          mkdir -p probe-out
+          ( cd probe-src && sh wrappers/run-wsl-with-windows.sh www.google.com ) > probe-out/run-log.txt 2>&1
+          cp probe-src/capture-wsl/gate-sheet.md probe-out/gate-sheet-linux.md 2>/dev/null
+          cp probe-src/capture-windows-via-wsl/gate-sheet.md probe-out/gate-sheet-windows.md 2>/dev/null
+          ls -la probe-out
+          exit 0
+      - name: Save results (desktop)
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "cnsa2-probe"
+          git config user.email "cnsa2-probe@localhost"
+          mkdir -p /tmp/cnsa2-desktop && cp -r probe-out/. /tmp/cnsa2-desktop/ 2>/dev/null || true
+          git fetch origin cnsa2-probe-results-desktop && git switch -C cnsa2-probe-results-desktop origin/cnsa2-probe-results-desktop || git switch -c cnsa2-probe-results-desktop
+          mkdir -p probe-results
+          cp /tmp/cnsa2-desktop/gate-sheet-linux.md probe-results/gate-sheet-desktop-linux.md 2>/dev/null || true
+          cp /tmp/cnsa2-desktop/gate-sheet-windows.md probe-results/gate-sheet-desktop-windows.md 2>/dev/null || true
+          cp /tmp/cnsa2-desktop/run-log.txt probe-results/run-log-desktop.txt 2>/dev/null || true
+          git add probe-results/
+          git commit -m "cnsa2-gate-probe results: desktop 2026-12-31" || echo "no changes"
+          git push origin HEAD:cnsa2-probe-results-desktop
