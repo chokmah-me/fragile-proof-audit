@@ -46,10 +46,14 @@ jobs:
           set -euo pipefail
           git config user.name "tls-probe"
           git config user.email "tls-probe@localhost"
-          git switch -c tls-probe-results-laptop
+          cp probe-results/tls-probe-laptop.md /tmp/tls-probe-laptop.md
+          rm probe-results/tls-probe-laptop.md
+          git fetch origin tls-probe-results-laptop && git switch -C tls-probe-results-laptop origin/tls-probe-results-laptop || git switch -c tls-probe-results-laptop
+          mkdir -p probe-results
+          cp /tmp/tls-probe-laptop.md probe-results/tls-probe-laptop.md
           git add probe-results/tls-probe-laptop.md
           git commit -m "TLS probe results: laptop (Dell) 2026-12-31"
-          git push origin HEAD:tls-probe-results-laptop || { git fetch origin tls-probe-results-laptop; git rebase origin/tls-probe-results-laptop; git push origin HEAD:tls-probe-results-laptop; }
+          git push origin HEAD:tls-probe-results-laptop
   probe-desktop:
     runs-on: [self-hosted, desktop]
     timeout-minutes: 10
@@ -89,7 +93,11 @@ jobs:
           set -euo pipefail
           git config user.name "tls-probe"
           git config user.email "tls-probe@localhost"
-          git switch -c tls-probe-results-desktop
+          cp probe-results/tls-probe-desktop.md /tmp/tls-probe-desktop.md
+          rm probe-results/tls-probe-desktop.md
+          git fetch origin tls-probe-results-desktop && git switch -C tls-probe-results-desktop origin/tls-probe-results-desktop || git switch -c tls-probe-results-desktop
+          mkdir -p probe-results
+          cp /tmp/tls-probe-desktop.md probe-results/tls-probe-desktop.md
           git add probe-results/tls-probe-desktop.md
           git commit -m "TLS probe results: desktop (HP) 2026-12-31"
-          git push origin HEAD:tls-probe-results-desktop || { git fetch origin tls-probe-results-desktop; git rebase origin/tls-probe-results-desktop; git push origin HEAD:tls-probe-results-desktop; }
+          git push origin HEAD:tls-probe-results-desktop
