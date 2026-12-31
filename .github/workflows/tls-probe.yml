@@ -32,8 +32,8 @@ jobs:
             echo "--- curl live negotiation"; timeout 30 curl -sv https://www.google.com -o /dev/null 2>&1 | grep -i "SSL connection"
             echo "--- windows interop"
             if command -v powershell.exe >/dev/null 2>&1; then
-              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name" 2>&1 | tr -d '\r'
-              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -i "schannel" | head -3
+              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name; '--- Get-TlsEccCurve'; (Get-TlsEccCurve).Name" 2>&1 | tr -d '\r'
+              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -iE "schannel|SSL/TLS connection" | head -6
             else
               echo "powershell.exe not reachable from this runner shell"
             fi
@@ -75,8 +75,8 @@ jobs:
             echo "--- curl live negotiation"; timeout 30 curl -sv https://www.google.com -o /dev/null 2>&1 | grep -i "SSL connection"
             echo "--- windows interop"
             if command -v powershell.exe >/dev/null 2>&1; then
-              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name" 2>&1 | tr -d '\r'
-              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -i "schannel" | head -3
+              timeout 120 powershell.exe -NoProfile -Command "\$v=Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; 'DisplayVersion: '+\$v.DisplayVersion; 'CurrentBuild: '+\$v.CurrentBuild+'.'+\$v.UBR; '--- Get-TlsCipherSuite'; (Get-TlsCipherSuite).Name; '--- Get-TlsEccCurve'; (Get-TlsEccCurve).Name" 2>&1 | tr -d '\r'
+              timeout 60 curl.exe -sv https://www.google.com -o NUL 2>&1 | grep -iE "schannel|SSL/TLS connection" | head -6
             else
               echo "powershell.exe not reachable from this runner shell"
             fi
