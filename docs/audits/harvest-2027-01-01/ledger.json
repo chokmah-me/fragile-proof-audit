@@ -1,0 +1,547 @@
+{
+  "date": "2027-01-01",
+  "harvest_sha": "7b99823f19cc912c9029b98c441b3b82044e0dac54e773574066514339bd6464",
+  "meta": {
+    "window": "2026-12-01..2027-01-01",
+    "source": "monthly harvest scan 2027-01-01 -- three parallel sweeps: (a) arXiv math.CO/math.NT; (b) arXiv math.PR/math.NA/cs.DM/cs.SC; (c) math blogs, public GitHub repos, HexagonMath deposits and Zenodo records. Top code links spot-verified live by the parent: arXiv:2612.46885 abs page (submitted 29 Dec 2026, R(C_4,C_4,K_4)=20, full ancillary listing incl. lean/ tree and SHA256SUMS), arXiv:2612.02719 abs page (submitted 1 Dec 2026, v3 14 Dec, A000609(10)), arXiv:2612.04720 abs page (submitted 2 Dec 2026, Leray-Hopf nonuniqueness), arXiv:2612.08238 abs page (submitted 4 Dec 2026, Conformability Conjecture), arXiv:2611.40050 abs page (v1 29 Nov, v2 6 Dec, v3 30 Dec, ancillary verify.py/supports.jsonl live), Zenodo 25091216 (Lebesgue covering 0.8372, published 11 Dec 2026), Zenodo 24940926 (Erdos #273 shifted-prime covering 56,000, v2.0 7 Dec 2026), Hexagon 2612.05375 (OEIS A251758, current 21 Dec 2026, pinned repos and Palomar declaration on page), Hexagon 2612.04033 (poset balance 3/10, current 18 Dec 2026), and the math.observer report on the OpenAI smooth 4D Poincare disproof (OpenAI release 4 Dec 2026, Sutherland checks 8 Dec 2026). Registered candidate toric-code-lean-device-model: trigger checked (arXiv:2611.03329 still v1 only, no ancillary files, no repo link, text still says code will be made available upon publication) -- not fired, stays WAITING, silent in delivery. Near-misses failing public inputs: 2612.04766 (Hawkes undecidability, Lean described but \"will be made publicly available\"), 2612.34217 (truncated binary polynomial products, full artifact to reviewers only), Hexagon 2612.00653 (Chvatal-Sankoff gamma > 0.8001, cited repo returned 404 on 2027-01-01), 2612.34187 (simplex-packing deficit, cited repo returned 404), 2612.09220 (certified diffusion coefficients, headline endpoints not in public repo), 2612.04894 (diagonal Ramsey R(n,n) < 2.96777^n, certificate location unconfirmed), 2612.01414 + 2612.39642 (thrackle bounds, full certificate set not archived as files), 2612.43505 (spanning trees in cubic graphs, no code link), 2612.29458 (primality test, no code). Cut by the 10-cap: threshold-functions-through-eleven-variables (2612.19464, ancillary threshold-replay.zip, n=11 count, thematic sibling of the ranked n=10 claim), interval-edge-coloring-span-m19-31 (2612.05310, Lean 4.36.0 repo, M(19)=31), bicyclic-metric-dimension-difference-two (2612.31371, SMT ancillary), inversion-sequences-bijection (2612.48356, Lean + Python repo), prime-determinant-isolation-matrix-sum (2612.46582) and sharp-prime-determinant-bounds (2612.46658, companion pair, ancillary Lean), berele-actions-finite-presentability (2612.45900, single ancillary zip), ramsey-lower-bounds-r415-r510-r713-r1012 (2612.34717, witness colourings only, clean replay), compensated-scaled-givens-qr-lean (2612.32119), aldous-markov-chain-compactification-lean (2612.34790), structured-binary-matrix-multiplication-19-certificates (Zenodo 25370572, toolchain pin not stated), tao-remark116-collatz-natural-density-one (Zenodo 25018129, Lean 4.36.0, 75 files), openai-extended-riemann-hypothesis / openai-abc-conjecture / openai-schanuel-conjecture (openai/math, 12 Dec 2026, reserves if the user wants the mega-claims ranked), collatz-survivor-random-walk-wall (2612.47507), division-free-resultants-subset-sum-lean (2612.29654, exact repo URL unconfirmed in sources checked). Coverage caveats: sweeps were search/listing based, not full arXiv listing enumeration for every category-day; Dec 31 submissions may not all have been announced/indexed at sweep time (2027-01-01 ~09:15 ET); Hexagon/Zenodo discovery is search-index based."
+  },
+  "claims": [
+    {
+      "id": "openai-smooth-4d-poincare-disproof",
+      "title": "Smooth four-dimensional Poincare conjecture is false (OpenAI, Lean)",
+      "score": 2,
+      "paper": {
+        "status": "URL-BLOCKED",
+        "url": "https://math.observer/breakthroughs/smooth-4d-poincare-disproof-claims-2026/",
+        "detail": "http 403 (bot-blocked); reachable by humans, not verified by loop"
+      },
+      "axis2": {
+        "status": "NOT-APPLICABLE"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "openai/math",
+        "branch": "main",
+        "size_kb": 1700410,
+        "pushed_at": "2026-12-31",
+        "url": "https://github.com/openai/math",
+        "head_sha": "a2bbc6fd79ca59f967fa6599169d1e688ca75185",
+        "head_date": "2026-12-31",
+        "lean_files": 52786,
+        "tree_truncated": true,
+        "has_lakefile": false
+      },
+      "signals": [
+        "ai_generated",
+        "formal_subset_of_claim",
+        "third_party_rebuild",
+        "pinned_toolchain"
+      ],
+      "adjustments": [
+        "+1: Lean files present, no lean-toolchain pin found",
+        "paper URL bot-blocked (http 403); human-reachable, not loop-verified"
+      ],
+      "lanes": [
+        [
+          "G",
+          "logical-gap exposure (formalized subset vs headline)"
+        ],
+        [
+          "F",
+          "counterexample search (conjecture kill)"
+        ]
+      ],
+      "formalization_coverage": {
+        "lean_files": 52786,
+        "has_lakefile": false,
+        "toolchain": null,
+        "declared_verification": [
+          "Palomar registration (id not parsed) declared",
+          "multi-kernel / comparator replay declared"
+        ],
+        "probe_query": "Smooth four-dimensional Poincare conjecture is false (OpenAI, Lean). A smooth 4-manifold exists that is homeomorphic but not diffeomorphic to the standard S^4, disproving the smoot"
+      }
+    },
+    {
+      "id": "leray-hopf-navier-stokes-nonuniqueness-lean",
+      "title": "Leray-Hopf nonuniqueness for unforced 3D Navier-Stokes, formalized in Lean (George-Yang-Song-Hou-Anandkumar)",
+      "score": 1,
+      "paper": {
+        "status": "VERIFIED",
+        "arxiv_id": "2612.04720",
+        "title": "Formalizing Leray-Hopf Nonuniqueness for the Unforced Navier-Stokes Equations",
+        "authors": [
+          "Robert Joseph George",
+          "Changhe Yang",
+          "Peicong Song",
+          "Thomas Y. Hou",
+          "Anima Anandkumar"
+        ],
+        "published": "2026-12-02",
+        "url": "https://arxiv.org/abs/2612.04720"
+      },
+      "axis2": {
+        "status": "AGREE",
+        "arxiv_id": "2612.04720",
+        "title": "Formalizing Leray-Hopf Nonuniqueness for the Unforced Navier-Stokes Equations",
+        "authors": [
+          "Robert Joseph George",
+          "Changhe Yang",
+          "Peicong Song",
+          "Thomas Y. Hou",
+          "Animashree Anandkumar"
+        ],
+        "publication_date": "2026-12-02",
+        "title_ok": true,
+        "author_overlap": [
+          "anandkumar",
+          "george",
+          "hou",
+          "song",
+          "yang"
+        ],
+        "year_ok": true,
+        "openalex_id": "https://openalex.org/W7242542887"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "lean-dojo/BlowupZoo",
+        "branch": "main",
+        "size_kb": 750805,
+        "pushed_at": "2027-01-01",
+        "url": "https://github.com/lean-dojo/BlowupZoo",
+        "head_sha": "df45ed78471a7cc8c01c6c412233321c228437c8",
+        "head_date": "2027-01-01",
+        "lean_files": 25188,
+        "tree_truncated": false,
+        "has_lakefile": true,
+        "lean_toolchain": "leanprover/lean4:v4.37.0"
+      },
+      "signals": [
+        "formal_subset_of_claim",
+        "pinned_toolchain"
+      ],
+      "adjustments": [
+        "toolchain pinned: leanprover/lean4:v4.37.0"
+      ],
+      "lanes": [
+        [
+          "G",
+          "logical-gap exposure (formalized subset vs headline)"
+        ],
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ]
+      ],
+      "formalization_coverage": {
+        "lean_files": 25188,
+        "has_lakefile": true,
+        "toolchain": "leanprover/lean4:v4.37.0",
+        "declared_verification": [
+          "Palomar registration (id not parsed) declared",
+          "multi-kernel / comparator replay declared"
+        ],
+        "probe_query": "Leray-Hopf nonuniqueness for unforced 3D Navier-Stokes, formalized in Lean (George-Yang-Song-Hou-Anandkumar). Suitable Leray-Hopf solutions of the unforced 3D Navier-Stokes equatio"
+      }
+    },
+    {
+      "id": "ramsey-c4-c4-k4-20",
+      "title": "The Ramsey number R(C_4,C_4,K_4) is 20 (de Vries)",
+      "score": 2,
+      "paper": {
+        "status": "VERIFIED",
+        "arxiv_id": "2612.46885",
+        "title": "The Ramsey number $R(C_4,C_4,K_4)$ is 20",
+        "authors": [
+          "Sven de Vries"
+        ],
+        "published": "2026-12-29",
+        "url": "https://arxiv.org/abs/2612.46885"
+      },
+      "axis2": {
+        "status": "AGREE",
+        "arxiv_id": "2612.46885",
+        "title": "The Ramsey number $R(C_4,C_4,K_4)$ is 20",
+        "authors": [
+          "Sven de Vries"
+        ],
+        "publication_date": "2026-12-29",
+        "title_ok": true,
+        "author_overlap": [
+          "vries"
+        ],
+        "year_ok": true,
+        "openalex_id": "https://openalex.org/W7255231797"
+      },
+      "code": {
+        "status": "NONE-GIVEN"
+      },
+      "signals": [
+        "single_author",
+        "disclosed_llm_help"
+      ],
+      "adjustments": [],
+      "lanes": [
+        [
+          "G",
+          "logical-gap exposure (formalized subset vs headline)"
+        ],
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ],
+        [
+          "F",
+          "counterexample search (conjecture kill)"
+        ]
+      ],
+      "formalization_coverage": null
+    },
+    {
+      "id": "threshold-functions-ten-variables-a000609-10",
+      "title": "Number of threshold functions of ten variables A000609(10) (Gowda)",
+      "score": 2,
+      "paper": {
+        "status": "VERIFIED",
+        "arxiv_id": "2612.02719",
+        "title": "The Number of Threshold Functions of Ten Variables: Exact Enumeration by Cofactor Recursion and Certificate-Guided Pruning",
+        "authors": [
+          "Tejaswi Gowda"
+        ],
+        "published": "2026-12-01",
+        "url": "https://arxiv.org/abs/2612.02719"
+      },
+      "axis2": {
+        "status": "AGREE",
+        "arxiv_id": "2612.02719",
+        "title": "The Number of Threshold Functions of Ten Variables: Exact Enumeration by Cofactor Recursion and Certificate-Guided Pruning",
+        "authors": [
+          "Tejaswi Gowda"
+        ],
+        "publication_date": "2026-12-01",
+        "title_ok": true,
+        "author_overlap": [
+          "gowda"
+        ],
+        "year_ok": true,
+        "openalex_id": "https://openalex.org/W7242346040"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "tejaswigowda/tlf-enum",
+        "branch": "main",
+        "size_kb": 922,
+        "pushed_at": "2026-12-23",
+        "url": "https://github.com/tejaswigowda/tlf-enum",
+        "head_sha": "8258bd2d5c589bca8a7b2f8b98f026dae50b412e",
+        "head_date": "2026-12-23",
+        "lean_files": 0,
+        "tree_truncated": false,
+        "has_lakefile": false
+      },
+      "signals": [
+        "single_author",
+        "disclosed_llm_help"
+      ],
+      "adjustments": [],
+      "lanes": [
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ]
+      ],
+      "formalization_coverage": null
+    },
+    {
+      "id": "lebesgue-covering-lower-bound-08372",
+      "title": "Lower bound 0.8372 for Lebesgue's universal covering constant (Blanco Gomez)",
+      "score": 2,
+      "paper": {
+        "status": "URL-RESOLVED",
+        "url": "https://zenodo.org/records/25091216",
+        "detail": "non-arXiv URL reachable (content not checked)"
+      },
+      "axis2": {
+        "status": "NOT-APPLICABLE"
+      },
+      "code": {
+        "status": "NON-GITHUB",
+        "detail": "https://zenodo.org/records/25091216"
+      },
+      "signals": [
+        "single_author",
+        "disclosed_llm_help"
+      ],
+      "adjustments": [
+        "code repo check: NON-GITHUB"
+      ],
+      "lanes": [
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ],
+        [
+          "A",
+          "scalar gate (quantitative bound)"
+        ]
+      ],
+      "formalization_coverage": null
+    },
+    {
+      "id": "oeis-a251758-least-witness-35336848261",
+      "title": "Least witness for OEIS A251758 a(x) = 8, with six-kernel Lean formalization (Wildberger)",
+      "score": 2,
+      "paper": {
+        "status": "URL-BLOCKED",
+        "url": "https://hexagonmath.org/2612.05375",
+        "detail": "http 403 (bot-blocked); reachable by humans, not verified by loop"
+      },
+      "axis2": {
+        "status": "NOT-APPLICABLE"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "TWildberger/oeis-a251758",
+        "branch": "main",
+        "size_kb": 38,
+        "pushed_at": "2026-12-19",
+        "url": "https://github.com/TWildberger/oeis-a251758",
+        "head_sha": "2aff3d533c6efa3d8d9170f91f9b6490f14a4454",
+        "head_date": "2026-12-19",
+        "lean_files": 4,
+        "tree_truncated": false,
+        "has_lakefile": true,
+        "lean_toolchain": "leanprover/lean4:v4.36.0"
+      },
+      "signals": [
+        "ai_generated",
+        "disclosed_llm_help",
+        "pinned_toolchain"
+      ],
+      "adjustments": [
+        "toolchain pinned: leanprover/lean4:v4.36.0",
+        "paper URL bot-blocked (http 403); human-reachable, not loop-verified"
+      ],
+      "lanes": [
+        [
+          "G",
+          "logical-gap exposure (formalized subset vs headline)"
+        ],
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ],
+        [
+          "A",
+          "scalar gate (quantitative bound)"
+        ]
+      ],
+      "formalization_coverage": {
+        "lean_files": 4,
+        "has_lakefile": true,
+        "toolchain": "leanprover/lean4:v4.36.0",
+        "declared_verification": [
+          "Palomar registration (id not parsed) declared",
+          "multi-kernel / comparator replay declared"
+        ],
+        "probe_query": "Least witness for OEIS A251758 a(x) = 8, with six-kernel Lean formalization (Wildberger). The least x >= 2 with A251758 a(x) = 8 is p#12/p#4 = 35,336,848,261, with a first machine-"
+      }
+    },
+    {
+      "id": "poset-balance-3-10-lower-bound",
+      "title": "Combinatorial 3/10 lower bound for the 1/3-2/3 conjecture (Luke)",
+      "score": 3,
+      "paper": {
+        "status": "URL-BLOCKED",
+        "url": "https://hexagonmath.org/2612.04033",
+        "detail": "http 403 (bot-blocked); reachable by humans, not verified by loop"
+      },
+      "axis2": {
+        "status": "NOT-APPLICABLE"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "L-account0/poset-balance-3-10",
+        "branch": "main",
+        "size_kb": 240,
+        "pushed_at": "2026-12-13",
+        "url": "https://github.com/L-account0/poset-balance-3-10",
+        "head_sha": "a390b0a417ace650530208d763c6bb45c2a92f17",
+        "head_date": "2026-12-13",
+        "lean_files": 0,
+        "tree_truncated": false,
+        "has_lakefile": false
+      },
+      "signals": [
+        "ai_generated",
+        "disclosed_llm_help"
+      ],
+      "adjustments": [
+        "paper URL bot-blocked (http 403); human-reachable, not loop-verified"
+      ],
+      "lanes": [
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ],
+        [
+          "A",
+          "scalar gate (quantitative bound)"
+        ]
+      ],
+      "formalization_coverage": null
+    },
+    {
+      "id": "conformability-conjecture-total-coloring",
+      "title": "Proof of the Conformability Conjecture (Chen-Folz-Shan)",
+      "score": -1,
+      "paper": {
+        "status": "VERIFIED",
+        "arxiv_id": "2612.08238",
+        "title": "A proof of the Conformability Conjecture",
+        "authors": [
+          "Guantao Chen",
+          "Frederic Folz",
+          "Songling Shan"
+        ],
+        "published": "2026-12-04",
+        "url": "https://arxiv.org/abs/2612.08238"
+      },
+      "axis2": {
+        "status": "AGREE",
+        "arxiv_id": "2612.08238",
+        "title": "A proof of the Conformability Conjecture",
+        "authors": [
+          "Guantao Chen",
+          "Frederic Folz",
+          "Songling Shan"
+        ],
+        "publication_date": "2026-12-04",
+        "title_ok": true,
+        "author_overlap": [
+          "chen",
+          "folz",
+          "shan"
+        ],
+        "year_ok": true,
+        "openalex_id": "https://openalex.org/W7247812149"
+      },
+      "code": {
+        "status": "PUBLIC",
+        "slug": "Altifina-Dev/conformability-lean",
+        "branch": "main",
+        "size_kb": 1087,
+        "pushed_at": "2026-12-04",
+        "url": "https://github.com/Altifina-Dev/conformability-lean",
+        "head_sha": "82218031cd5cddf7e9720061a0f56093ab61151a",
+        "head_date": "2026-12-04",
+        "lean_files": 464,
+        "tree_truncated": false,
+        "has_lakefile": true,
+        "lean_toolchain": "leanprover/lean4:v4.34.1"
+      },
+      "signals": [
+        "pinned_toolchain"
+      ],
+      "adjustments": [
+        "toolchain pinned: leanprover/lean4:v4.34.1"
+      ],
+      "lanes": [
+        [
+          "G",
+          "logical-gap exposure (formalized subset vs headline)"
+        ]
+      ],
+      "formalization_coverage": {
+        "lean_files": 464,
+        "has_lakefile": true,
+        "toolchain": "leanprover/lean4:v4.34.1",
+        "declared_verification": [
+          "Palomar registration (id not parsed) declared",
+          "multi-kernel / comparator replay declared"
+        ],
+        "probe_query": "Proof of the Conformability Conjecture (Chen-Folz-Shan). For sufficiently large G with Delta >= (n+1)/2, G has a total (Delta+1)-colouring iff every max-degree subgraph is conforma"
+      }
+    },
+    {
+      "id": "shifted-prime-covering-erdos-273-56000",
+      "title": "Computer-assisted lower bound of 56,000 for the shifted-prime covering problem, Erdos Problem #273 (Majchrzak)",
+      "score": 1,
+      "paper": {
+        "status": "URL-RESOLVED",
+        "url": "https://zenodo.org/records/24940926",
+        "detail": "non-arXiv URL reachable (content not checked)"
+      },
+      "axis2": {
+        "status": "NOT-APPLICABLE"
+      },
+      "code": {
+        "status": "NON-GITHUB",
+        "detail": "https://zenodo.org/records/24940926"
+      },
+      "signals": [
+        "single_author"
+      ],
+      "adjustments": [
+        "code repo check: NON-GITHUB"
+      ],
+      "lanes": [
+        [
+          "E",
+          "CAS-transcript replay (certificate)"
+        ],
+        [
+          "A",
+          "scalar gate (quantitative bound)"
+        ]
+      ],
+      "formalization_coverage": null
+    },
+    {
+      "id": "lattice-covering-tetrahedron-125-63",
+      "title": "Lattice covering density of a tetrahedron is exactly 125/63 (Xue)",
+      "score": 2,
+      "paper": {
+        "status": "VERIFIED",
+        "arxiv_id": "2611.40050",
+        "title": "A criterion for lattice coverings and the lattice covering density of a tetrahedron",
+        "authors": [
+          "Fei Xue"
+        ],
+        "published": "2026-11-29",
+        "url": "https://arxiv.org/abs/2611.40050"
+      },
+      "axis2": {
+        "status": "AGREE",
+        "arxiv_id": "2611.40050",
+        "title": "A criterion for lattice coverings and the lattice covering density of a tetrahedron",
+        "authors": [
+          "Fei Xue"
+        ],
+        "publication_date": "2026-11-29",
+        "title_ok": true,
+        "author_overlap": [
+          "xue"
+        ],
+        "year_ok": true,
+        "openalex_id": "https://openalex.org/W7241987322"
+      },
+      "code": {
+        "status": "NONE-GIVEN"
+      },
+      "signals": [
+        "single_author",
+        "disclosed_llm_help"
+      ],
+      "adjustments": [],
+      "lanes": [
+        [
+          "A",
+          "scalar gate (quantitative bound)"
+        ]
+      ],
+      "formalization_coverage": null
+    }
+  ]
+}
